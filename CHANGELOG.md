@@ -8,6 +8,8 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-11-29
+
 ### Added
 
 - `Ennie - Automatisch wakker maken` (`ennie_automatisch_wakker_maken`) is now part of `packages/ennie_slim_laden.yaml` instead of a UI automation. It wakes the car via MySkoda (`button.skoda_enyaq_activeer_auto`) once when the cable is plugged into the Zaptec, and then at most once an hour while the Zaptec is charging (at least 55 minutes between attempts), to stay under Skoda's wake-up rate limit (HTTP 429).
@@ -62,7 +64,8 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 ### Added
 - First public release: Ennie dashboard, smart-charging and manual-charging packages, Nord Pool chart prices, ERE certificates and the `ennie_laadkosten` custom component with PDF expense claims.
 
-[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/EefDelies/skodaevha/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/EefDelies/skodaevha/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/EefDelies/skodaevha/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/EefDelies/skodaevha/releases/tag/v2.1.0
