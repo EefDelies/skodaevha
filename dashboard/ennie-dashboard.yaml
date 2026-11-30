@@ -3958,7 +3958,7 @@ views:
                   ${row('prive','Privé','mdi:car-side')}
                   ${row('zakelijk','Zakelijk','mdi:briefcase-variant')}
                   ${pay}
-                  <div class="km-note">Limieten naar rato: limiet ÷ 365 × ${A.dagen_periode??'?'} dagen · zakelijk = kantoordagen × ${Math.round(retour)} km${extraZ>0?` + ${fmt(extraZ)} km extra`:''}${B?` · privé meer-km × ${eur(B.attributes?.tarief).replace('€ ','€ ')} per km (zakelijk niet verrekend)`:''}</div>
+                  <div style="display:flex;justify-content:flex-end;margin:10px 0 2px;"><span class="km-vorige" role="button" tabindex="0" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation();event.preventDefault();this.click()" onpointerdown="event.stopPropagation()" onpointerup="event.stopPropagation()" onmousedown="event.stopPropagation()" onmouseup="event.stopPropagation()" onclick="event.stopPropagation();event.preventDefault();const b=location.pathname.split('/').slice(0,2).join('/');history.pushState(null,'',b+'/ennie-jaaroverzichten');window.dispatchEvent(new CustomEvent('location-changed'));" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;border:1px solid var(--ec-43bf80);background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:12px;font-weight:600;cursor:pointer;"><ha-icon icon="mdi:calendar-clock" style="--mdc-icon-size:16px;color:var(--ec-50df90);"></ha-icon>Vorige jaren</span></div><div class="km-note">Limieten naar rato: limiet ÷ 365 × ${A.dagen_periode??'?'} dagen · zakelijk = kantoordagen × ${Math.round(retour)} km${extraZ>0?` + ${fmt(extraZ)} km extra`:''}${B?` · privé meer-km × ${eur(B.attributes?.tarief).replace('€ ','€ ')} per km (zakelijk niet verrekend)`:''}</div>
                   </div>`;
                   ]]]
               styles:
@@ -6504,7 +6504,7 @@ views:
                 ${row('prive','Privé','mdi:car-side')}
                 ${row('zakelijk','Zakelijk','mdi:briefcase-variant')}
                 ${pay}
-                <div class="km-note">Limieten naar rato: limiet ÷ 365 × ${A.dagen_periode??'?'} dagen · zakelijk = kantoordagen × ${Math.round(retour)} km${extraZ>0?` + ${fmt(extraZ)} km extra`:''}${B?` · privé meer-km × ${eur(B.attributes?.tarief).replace('€ ','€ ')} per km (zakelijk niet verrekend)`:''}</div>
+                <div style="display:flex;justify-content:flex-end;margin:10px 0 2px;"><span class="km-vorige" role="button" tabindex="0" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation();event.preventDefault();this.click()" onpointerdown="event.stopPropagation()" onpointerup="event.stopPropagation()" onmousedown="event.stopPropagation()" onmouseup="event.stopPropagation()" onclick="event.stopPropagation();event.preventDefault();const b=location.pathname.split('/').slice(0,2).join('/');history.pushState(null,'',b+'/ennie-jaaroverzichten');window.dispatchEvent(new CustomEvent('location-changed'));" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;border:1px solid var(--ec-43bf80);background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:12px;font-weight:600;cursor:pointer;"><ha-icon icon="mdi:calendar-clock" style="--mdc-icon-size:16px;color:var(--ec-50df90);"></ha-icon>Vorige jaren</span></div><div class="km-note">Limieten naar rato: limiet ÷ 365 × ${A.dagen_periode??'?'} dagen · zakelijk = kantoordagen × ${Math.round(retour)} km${extraZ>0?` + ${fmt(extraZ)} km extra`:''}${B?` · privé meer-km × ${eur(B.attributes?.tarief).replace('€ ','€ ')} per km (zakelijk niet verrekend)`:''}</div>
                 </div>`;
                 ]]]
             styles:
@@ -9030,6 +9030,19 @@ views:
   - type: todo-list
     entity: todo.ennie_zakelijke_ritten
     title: Zakelijke ritten
+    hide_create: true
+    hide_completed: true
+    display_order: duedate_desc
+    hide_section_headers: true
+    item_tap_action: edit
+- title: Jaaroverzichten kilometers
+  path: ennie-jaaroverzichten
+  subview: true
+  icon: mdi:calendar-check
+  cards:
+  - type: todo-list
+    entity: todo.ennie_jaaroverzichten
+    title: Jaaroverzichten kilometers
     hide_create: true
     hide_completed: true
     display_order: duedate_desc

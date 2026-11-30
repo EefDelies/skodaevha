@@ -80,7 +80,9 @@ tests/test_calc.py                    tests for the cost calculation and the PDF
 
 5. **Business trip register** (optional) – add the *Local To-do* integration (Settings → Devices & services → Add integration) with the name `Ennie zakelijke ritten`, so the list becomes `todo.ennie_zakelijke_ritten`. Every office day and every business trip you add is written to it with date, km and remark. Business trips are added with the "Zakelijke rit toevoegen" tile, which opens one form for km, date and remark (`window.ennieRitPopup` in `www/ennie-dashboard.js`, calling `script.ennie_zakelijke_rit_registreren`). Without the list the km totals still work.
 
-6. Check the configuration and restart Home Assistant.
+6. **Yearly km overview** (optional) – add a second *Local To-do* list named `Ennie jaaroverzichten` (`todo.ennie_jaaroverzichten`). On 31 December at 23:55 the year's final km figures (private/business km, limits, amount to pay, office days) are written to it, one line per year, so earlier years stay available after the 1 January reset. The "Vorige jaren" button in the Kilometers card opens the list.
+
+7. Check the configuration and restart Home Assistant.
 
 ## Adapting to your own installation
 

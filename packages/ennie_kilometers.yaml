@@ -1,5 +1,5 @@
 # ============================================================
-# ENNIE - KILOMETERS LEASEJAAR V1.5
+# ENNIE - KILOMETERS LEASEJAAR V1.6
 # Houdt per kalenderjaar de gereden kilometers bij, verdeeld in
 # zakelijk (kantoordagen x retourafstand + extra zakelijke km) en
 # privé (totaal - zakelijk), en vergelijkt ze met de leaselimieten.
@@ -24,6 +24,12 @@
 # V1.5 Een handmatige rit (km, datum en opmerking in één keer) gaat via
 # script.ennie_zakelijke_rit_registreren; het dashboard opent daarvoor een
 # invulvenster (www/ennie-dashboard.js, window.ennieRitPopup).
+# V1.6 Jaaroverzicht: op 31 december om 23:55 wordt de eindstand van het jaar
+# (privé/zakelijk, limieten, bij te betalen bedrag, kantoordagen) vastgelegd
+# in de takenlijst todo.ennie_jaaroverzichten ('Lokale takenlijst', naam
+# 'Ennie jaaroverzichten'). Tussendoor kun je een tussenstand vastleggen met
+# script.ennie_km_jaaroverzicht_vastleggen; die wordt aan het eind van het
+# jaar vervangen door de eindstand.
 # ============================================================
 
 input_number:
@@ -237,6 +243,84 @@ template:
           prognose: "{{ (meer_prive_prog * tarief) | round(2) }}"
 
 script:
+  # V1.6: jaaroverzicht (of tussenstand) van de kilometers vastleggen in
+  # todo.ennie_jaaroverzichten. Een bestaande regel van hetzelfde jaar wordt
+  # bijgewerkt, zodat er per jaar één regel is.
+  ennie_km_jaaroverzicht_vastleggen:
+    alias: Ennie - Jaaroverzicht kilometers vastleggen
+    icon: mdi:calendar-check
+    mode: queued
+    fields:
+      eindstand:
+        name: Eindstand
+        description: Aan = eindstand van het jaar, uit = tussenstand van vandaag
+        default: false
+        selector:
+          boolean:
+    sequence:
+      - variables:
+          jaar: "{{ now().strftime('%Y') }}"
+          eind: "{{ eindstand | default(false) | bool }}"
+          prive: "{{ states('sensor.ennie_km_prive') | float(0) }}"
+          zakelijk: "{{ states('sensor.ennie_km_zakelijk') | float(0) }}"
+          limiet_p: "{{ state_attr('sensor.ennie_km_prive', 'toegestaan') | float(0) }}"
+          limiet_z: "{{ state_attr('sensor.ennie_km_zakelijk', 'toegestaan') | float(0) }}"
+          meer_p: "{{ state_attr('sensor.ennie_km_prive', 'meerkm_nu') | float(0) }}"
+          bedrag: "{{ states('sensor.ennie_km_bijbetalen') | float(0) }}"
+          tarief: "{{ states('input_number.ennie_km_tarief_meerkm') | float(0) }}"
+          totaal: "{{ states('sensor.ennie_km_dit_jaar') | float(0) }}"
+          kantoordagen: "{{ states('counter.ennie_kantoordagen') | int(0) }}"
+          extra_z: "{{ states('input_number.ennie_km_extra_zakelijk') | float(0) }}"
+          retour: "{{ states('input_number.ennie_km_kantoor_retour') | float(0) }}"
+          start: "{{ state_attr('sensor.ennie_km_dit_jaar', 'startdatum') | default(jaar ~ '-01-01', true) }}"
+          stand_begin: "{{ states('input_number.ennie_km_stand_jaarstart') | float(0) }}"
+          stand_nu: "{{ states('sensor.skoda_enyaq_kilometerstand') | float(0) }}"
+          titel: >-
+            {%- set f = '{:,.0f}' -%}
+            {{ jaar }}{{ '' if eind else ' (tussenstand ' ~ now().strftime('%d-%m') ~ ')' }}
+            · privé {{ f.format(prive).replace(',', '.') }} km (limiet {{ f.format(limiet_p).replace(',', '.') }})
+            · zakelijk {{ f.format(zakelijk).replace(',', '.') }} km (limiet {{ f.format(limiet_z).replace(',', '.') }})
+            · bijbetalen € {{ '{:,.2f}'.format(bedrag).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+          details: |-
+            {%- set f = '{:,.0f}' -%}
+            {{ 'Eindstand' if eind else 'Tussenstand' }} {{ jaar }}, vastgelegd op {{ now().strftime('%d-%m-%Y %H:%M') }}.
+            Periode: {{ as_datetime(start).strftime('%d-%m-%Y') }} t/m 31-12-{{ jaar }}.
+
+            Totaal gereden: {{ f.format(totaal).replace(',', '.') }} km (kilometerstand {{ f.format(stand_begin).replace(',', '.') }} → {{ f.format(stand_nu).replace(',', '.') }}).
+            Privé: {{ f.format(prive).replace(',', '.') }} km van {{ f.format(limiet_p).replace(',', '.') }} toegestaan; {{ f.format(meer_p).replace(',', '.') }} km te veel.
+            Bijbetalen: {{ f.format(meer_p).replace(',', '.') }} km × € {{ '%.2f' | format(tarief) | replace('.', ',') }} = € {{ '{:,.2f}'.format(bedrag).replace(',', 'X').replace('.', ',').replace('X', '.') }}.
+            Zakelijk: {{ f.format(zakelijk).replace(',', '.') }} km van {{ f.format(limiet_z).replace(',', '.') }} toegestaan.
+            Kantoordagen: {{ kantoordagen }} × {{ f.format(retour).replace(',', '.') }} km retour; extra zakelijke ritten: {{ f.format(extra_z).replace(',', '.') }} km.
+      - action: todo.get_items
+        target:
+          entity_id: todo.ennie_jaaroverzichten
+        response_variable: lijst
+      - variables:
+          bestaand: >-
+            {{ (lijst['todo.ennie_jaaroverzichten']['items']
+                | selectattr('summary', 'match', jaar ~ '( |$)')
+                | map(attribute='uid') | list) }}
+      - if:
+          - condition: template
+            value_template: "{{ bestaand | count > 0 }}"
+        then:
+          - action: todo.update_item
+            target:
+              entity_id: todo.ennie_jaaroverzichten
+            data:
+              item: "{{ bestaand[0] }}"
+              rename: "{{ titel }}"
+              description: "{{ details }}"
+              due_date: "{{ jaar }}-12-31"
+        else:
+          - action: todo.add_item
+            target:
+              entity_id: todo.ennie_jaaroverzichten
+            data:
+              item: "{{ titel }}"
+              description: "{{ details }}"
+              due_date: "{{ jaar }}-12-31"
+
   # V1.5: één zakelijke rit registreren: telt de km op bij het jaartotaal
   # (alleen als de datum in het huidige jaar valt) en zet de rit in het
   # ritregister. Wordt gebruikt door het invulvenster op het dashboard en
@@ -327,27 +411,33 @@ automation:
   # afgevinkte rit wordt meteen weer teruggezet, zodat hij zichtbaar blijft.
   - id: ennie_ritregister_vinkje_terugzetten
     alias: Ennie - Ritregister afgevinkte rit terugzetten
-    description: Zet afgevinkte ritten in het ritregister direct terug naar open.
+    description: >-
+      Zet afgevinkte regels in het ritregister en de jaaroverzichten direct
+      terug naar open: het zijn logboeken, geen takenlijsten.
     mode: queued
     triggers:
       - trigger: state
-        entity_id: todo.ennie_zakelijke_ritten
+        entity_id:
+          - todo.ennie_zakelijke_ritten
+          - todo.ennie_jaaroverzichten
         not_to:
           - unknown
           - unavailable
     actions:
+      - variables:
+          lijst_id: "{{ trigger.entity_id }}"
       - action: todo.get_items
         target:
-          entity_id: todo.ennie_zakelijke_ritten
+          entity_id: "{{ lijst_id }}"
         data:
           status: completed
         response_variable: lijst
       - repeat:
-          for_each: "{{ lijst['todo.ennie_zakelijke_ritten']['items'] | map(attribute='uid') | list }}"
+          for_each: "{{ lijst[lijst_id]['items'] | map(attribute='uid') | list }}"
           sequence:
             - action: todo.update_item
               target:
-                entity_id: todo.ennie_zakelijke_ritten
+                entity_id: "{{ lijst_id }}"
               data:
                 item: "{{ repeat.item }}"
                 status: needs_action
@@ -438,6 +528,22 @@ automation:
             {{ states('input_number.ennie_km_kantoor_retour') | float(0) | round(0) | int }} km · Automatisch woon- werkverkeer
           due_date: "{{ now().strftime('%Y-%m-%d') }}"
           description: "Kantoordag: aangekomen bij {{ states('input_select.ennie_kantoor_zone') }} om {{ now().strftime('%H:%M') }}"
+
+  # V1.6: eindstand van het jaar vastleggen, vlak voor de jaarwisseling
+  - id: ennie_km_jaaroverzicht_31_december
+    alias: Ennie - Jaaroverzicht kilometers vastleggen
+    description: Legt op 31 december om 23:55 de eindstand van het jaar vast.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "23:55:00"
+    conditions:
+      - condition: template
+        value_template: "{{ now().month == 12 and now().day == 31 }}"
+    actions:
+      - action: script.ennie_km_jaaroverzicht_vastleggen
+        data:
+          eindstand: true
 
   - id: ennie_km_nieuw_jaar
     alias: Ennie - Kilometers nieuw leasejaar

@@ -12,6 +12,8 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ### Added
 
+- Yearly km overview: on 31 December at 23:55 `script.ennie_km_jaaroverzicht_vastleggen` writes the year's final figures (private and business km with their limits, km over the limit and the amount to pay, office days, extra business km, odometer range) as one line per year to `todo.ennie_jaaroverzichten` (a Local To-do list). The script can also be run by hand for an interim figure; the year-end run replaces it. A "Vorige jaren" button in the Kilometers card opens the list on a separate page (`ennie-jaaroverzichten`); accidental tick-offs are undone, like in the trip register.
+- Automatic wake-up of the car (`ennie_automatisch_wakker_maken`): presses MySkoda's wake button once when the cable is plugged in and then at most hourly while the Zaptec is charging (at least 55 minutes apart, because Škoda rate-limits wake-ups), so battery data stays fresh during charging.
 - `Ennie - Automatisch wakker maken` (`ennie_automatisch_wakker_maken`) is now part of `packages/ennie_slim_laden.yaml` instead of a UI automation. It wakes the car via MySkoda (`button.skoda_enyaq_activeer_auto`) once when the cable is plugged into the Zaptec, and then at most once an hour while the Zaptec is charging (at least 55 minutes between attempts), to stay under Skoda's wake-up rate limit (HTTP 429).
 
 ## [2.3.0] - 2026-11-22
