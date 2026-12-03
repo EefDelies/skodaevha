@@ -8,6 +8,12 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+### Changed
+
+- Car data now comes from the official Škoda integration (Home Assistant 2026.12) instead of the MySkoda custom integration, which is end-of-life. `packages/ennie_slim_laden.yaml` and `packages/ennie_kilometers.yaml` now use `sensor.oprit_enyaq_battery_state_of_charge`, `sensor.oprit_enyaq_mileage`, `sensor.oprit_enyaq_charging_state`, `sensor.oprit_enyaq_charging_power`, `sensor.oprit_enyaq_charge_type`, `binary_sensor.oprit_enyaq_oplaadkabel`, `switch.oprit_enyaq_laden` (backup stop through the car) and `device_tracker.oprit_enyaq` (home/office detection). Rename these to your own entity IDs if your vehicle has a different name.
+- The `laadmethode` attribute of `sensor.ennie_laadlocatie` is now `AC`, `DC` or empty (the official `charge_type` sensor also reports `off`/`not_charging`).
+- The automatic wake-up still uses MySkoda's `button.skoda_enyaq_activeer_auto`, because the official integration cannot wake the car; without MySkoda that step does nothing. `script.ennie_km_jaaroverzicht_vastleggen` still reads the MySkoda odometer for now.
+
 ## [2.4.0] - 2026-11-29
 
 ### Added

@@ -13,7 +13,7 @@
 #       energie, zodat het laden ook stopt als MySkoda lang geen update geeft
 # V7.8: reserve-stop via de auto: is de Zaptec offline (hij laadt dan op eigen
 #       houtje op zijn reservestroom) en laadt Ennie thuis terwijl dat niet mag,
-#       dan stopt HA het laden via MySkoda (switch.skoda_enyaq_opladen). Zodra
+#       dan stopt HA het laden via MySkoda (switch.oprit_enyaq_laden). Zodra
 #       de Zaptec weer online is, of Ennie wegrijdt, wordt de schakelaar hersteld.
 # ============================================================
 
@@ -86,6 +86,9 @@ input_number:
     icon: mdi:briefcase-variant
 
 template:
+  # V7.9: autogegevens komen uit de officiële Škoda-integratie (HA 2026.12,
+  #       sensor/switch/device_tracker.oprit_enyaq_*) in plaats van MySkoda.
+  #       Alleen het wakker maken gebruikt nog de MySkoda-knop (zie onderaan).
   # ---------- V7.7: accupercentage (met bijschatting) ----------
   # MySkoda geeft het accupercentage onregelmatig door; 's nachts soms
   # een uur niet. Bij 11 kW is dat ~12% en schiet het laden ver voorbij
@@ -97,7 +100,7 @@ template:
   # schatting weer wordt rechtgezet. Niet aan de Zaptec = het Skoda-getal.
   - triggers:
       - trigger: state
-        entity_id: sensor.skoda_enyaq_accupercentage
+        entity_id: sensor.oprit_enyaq_battery_state_of_charge
         id: skoda
       - trigger: state
         entity_id:
@@ -112,7 +115,7 @@ template:
         id: skoda
     actions:
       - variables:
-          skoda: "{{ states('sensor.skoda_enyaq_accupercentage') }}"
+          skoda: "{{ states('sensor.oprit_enyaq_battery_state_of_charge') }}"
           skoda_pct: "{{ skoda | float(0) }}"
           sessie: "{{ states('sensor.oprit_zaptec_go2_totale_laadsessie') | float(0) }}"
           modus: "{{ states('sensor.oprit_zaptec_go2_opladermodus') }}"
@@ -296,9 +299,9 @@ template:
         unique_id: ennie_laadlocatie
         icon: mdi:map-marker-radius
         state: >
-          {% set skoda = states('sensor.skoda_enyaq_laadstatus') %}
+          {% set skoda = states('sensor.oprit_enyaq_charging_state') %}
           {% set zaptec = states('sensor.oprit_zaptec_go2_opladermodus') %}
-          {% set plek = states('device_tracker.skoda_enyaq_skoda_enyaq') %}
+          {% set plek = states('device_tracker.oprit_enyaq') %}
           {% if zaptec == 'connected_charging'
                 or (skoda == 'charging' and (zaptec.startswith('connected') or plek == 'home')) %}
             thuis
@@ -309,10 +312,12 @@ template:
           {% endif %}
         attributes:
           plaats: >
-            {% set plek = states('device_tracker.skoda_enyaq_skoda_enyaq') %}
+            {% set plek = states('device_tracker.oprit_enyaq') %}
             {% if plek == 'home' %}Thuis{% elif plek in ['not_home', 'unknown', 'unavailable'] %}Onderweg{% else %}{{ plek }}{% endif %}
-          laadmethode: "{{ states('sensor.skoda_enyaq_laadmethode') | upper }}"
-          vermogen_kw: "{{ states('sensor.skoda_enyaq_laadvermogen') | float(0) }}"
+          laadmethode: >-
+            {% set t = states('sensor.oprit_enyaq_charge_type') %}
+            {{ t | upper if t in ['ac', 'dc'] else '' }}
+          vermogen_kw: "{{ states('sensor.oprit_enyaq_charging_power') | float(0) }}"
 
       - name: Ennie extern laadvermogen
         unique_id: ennie_extern_laadvermogen
@@ -321,7 +326,7 @@ template:
         device_class: power
         state_class: measurement
         state: >
-          {{ states('sensor.skoda_enyaq_laadvermogen') | float(0)
+          {{ states('sensor.oprit_enyaq_charging_power') | float(0)
              if is_state('sensor.ennie_laadlocatie', 'extern') else 0 }}
 
       - name: Ennie zonne-laadvermogen
@@ -402,11 +407,11 @@ template:
         unique_id: ennie_aangesloten_op_thuislader
         icon: mdi:ev-plug-type2
         availability: >
-          {{ states('binary_sensor.skoda_enyaq_laadkabel') in ['on', 'off']
+          {{ states('binary_sensor.oprit_enyaq_oplaadkabel') in ['on', 'off']
              and states('sensor.oprit_zaptec_go2_opladermodus')
                not in ['unknown', 'unavailable'] }}
         state: >
-          {{ is_state('binary_sensor.skoda_enyaq_laadkabel', 'on')
+          {{ is_state('binary_sensor.oprit_enyaq_oplaadkabel', 'on')
              and states('sensor.oprit_zaptec_go2_opladermodus') in
                ['connected_requesting', 'connected_charging', 'connected_finished'] }}
 
@@ -416,8 +421,8 @@ template:
         state: >
           {# Gebruik de laatste HA-rapportage van het accupercentage (maximaal 30 minuten oud).
              Let op: last_reported bewijst niet dat de auto zelf opnieuw is uitgelezen. #}
-          {% set accu = states.sensor.skoda_enyaq_accupercentage %}
-          {% set percentage = states('sensor.skoda_enyaq_accupercentage') %}
+          {% set accu = states.sensor.oprit_enyaq_battery_state_of_charge %}
+          {% set percentage = states('sensor.oprit_enyaq_battery_state_of_charge') %}
           {% set rapportage = as_timestamp(accu.last_reported, 0) if accu is not none else 0 %}
           {% set leeftijd = as_timestamp(now()) - rapportage %}
           {{ is_number(percentage)
@@ -685,8 +690,8 @@ automation:
     description: >-
       De Zaptec is offline en laadt dan op zijn reservestroom, buiten HA om.
       Laadt Ennie thuis terwijl het niet mag (maximum bereikt, of geen
-      gunstige prijs/zon en niet handmatig), dan wordt het laden via MySkoda
-      gestopt.
+      gunstige prijs/zon en niet handmatig), dan wordt het laden via de
+      officiële Škoda-integratie gestopt.
     mode: single
     max_exceeded: silent
     triggers:
@@ -695,7 +700,7 @@ automation:
         to: "off"
         for: "00:05:00"
       - trigger: state
-        entity_id: sensor.skoda_enyaq_laadstatus
+        entity_id: sensor.oprit_enyaq_charging_state
         to: charging
       - trigger: time_pattern
         minutes: "/5"
@@ -705,13 +710,13 @@ automation:
         state: "off"
         for: "00:05:00"
       - condition: state
-        entity_id: device_tracker.skoda_enyaq_skoda_enyaq
+        entity_id: device_tracker.oprit_enyaq
         state: home
       - condition: state
-        entity_id: sensor.skoda_enyaq_laadstatus
+        entity_id: sensor.oprit_enyaq_charging_state
         state: charging
       - condition: state
-        entity_id: switch.skoda_enyaq_opladen
+        entity_id: switch.oprit_enyaq_laden
         state: "on"
       - condition: template
         value_template: >
@@ -732,7 +737,7 @@ automation:
                ~ (states('sensor.ennie_stroomprijs_all_in') | float(0) | round(3) | string | replace('.', ',')) ~ ')' }}
       - action: switch.turn_off
         target:
-          entity_id: switch.skoda_enyaq_opladen
+          entity_id: switch.oprit_enyaq_laden
       - action: input_boolean.turn_on
         target:
           entity_id: input_boolean.ennie_reserve_stop_actief
@@ -759,10 +764,10 @@ automation:
         to: "on"
         for: "00:02:00"
       - trigger: state
-        entity_id: binary_sensor.skoda_enyaq_laadkabel
+        entity_id: binary_sensor.oprit_enyaq_oplaadkabel
         to: "off"
       - trigger: state
-        entity_id: device_tracker.skoda_enyaq_skoda_enyaq
+        entity_id: device_tracker.oprit_enyaq
         from: home
       - trigger: time_pattern
         minutes: "/15"
@@ -776,17 +781,17 @@ automation:
             entity_id: binary_sensor.oprit_zaptec_go2_online
             state: "on"
           - condition: state
-            entity_id: binary_sensor.skoda_enyaq_laadkabel
+            entity_id: binary_sensor.oprit_enyaq_oplaadkabel
             state: "off"
           - condition: not
             conditions:
               - condition: state
-                entity_id: device_tracker.skoda_enyaq_skoda_enyaq
+                entity_id: device_tracker.oprit_enyaq
                 state: home
     actions:
       - action: switch.turn_on
         target:
-          entity_id: switch.skoda_enyaq_opladen
+          entity_id: switch.oprit_enyaq_laden
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.ennie_reserve_stop_actief
@@ -801,7 +806,7 @@ automation:
     max_exceeded: silent
     triggers:
       - trigger: state
-        entity_id: binary_sensor.skoda_enyaq_laadkabel
+        entity_id: binary_sensor.oprit_enyaq_oplaadkabel
         to: "on"
         for: "00:05:00"
       - trigger: state
@@ -810,13 +815,13 @@ automation:
         for: "00:05:00"
     conditions:
       - condition: state
-        entity_id: binary_sensor.skoda_enyaq_laadkabel
+        entity_id: binary_sensor.oprit_enyaq_oplaadkabel
         state: "on"
       - condition: state
         entity_id: sensor.oprit_zaptec_go2_opladermodus
         state: disconnected
       - condition: state
-        entity_id: device_tracker.skoda_enyaq_skoda_enyaq
+        entity_id: device_tracker.oprit_enyaq
         state: home
       - condition: state
         entity_id: binary_sensor.oprit_zaptec_go2_online
@@ -897,6 +902,8 @@ automation:
              or (now() - this.attributes.last_triggered).total_seconds() > 3300 }}
     actions:
       - delay: "00:00:10"
+      # V7.9: de officiële Škoda-integratie kan de auto niet wekken; deze knop
+      # komt nog uit MySkoda. Verdwijnt MySkoda, dan doet deze stap niets.
       - action: button.press
         continue_on_error: true
         target:

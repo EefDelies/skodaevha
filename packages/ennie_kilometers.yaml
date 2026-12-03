@@ -145,7 +145,7 @@ template:
         minutes: "/15"
       - trigger: state
         entity_id:
-          - sensor.skoda_enyaq_kilometerstand
+          - sensor.oprit_enyaq_mileage
           - counter.ennie_kantoordagen
           - input_number.ennie_km_limiet_prive
           - input_number.ennie_km_limiet_zakelijk
@@ -155,7 +155,7 @@ template:
           - input_number.ennie_km_tarief_meerkm
           - input_datetime.ennie_lease_start
     variables:
-      stand: "{{ states('sensor.skoda_enyaq_kilometerstand') | float(0) }}"
+      stand: "{{ states('sensor.oprit_enyaq_mileage') | float(0) }}"
       jaarstart: "{{ states('input_number.ennie_km_stand_jaarstart') | float(0) }}"
       km_jaar: "{{ [stand - jaarstart, 0] | max }}"
       zakelijk: >
@@ -191,7 +191,7 @@ template:
         icon: mdi:counter
         unit_of_measurement: km
         state_class: measurement
-        availability: "{{ is_number(states('sensor.skoda_enyaq_kilometerstand')) }}"
+        availability: "{{ is_number(states('sensor.oprit_enyaq_mileage')) }}"
         state: "{{ km_jaar | round(0) }}"
         attributes:
           startdatum: "{{ startdatum }}"
@@ -205,7 +205,7 @@ template:
         icon: mdi:car-side
         unit_of_measurement: km
         state_class: measurement
-        availability: "{{ is_number(states('sensor.skoda_enyaq_kilometerstand')) }}"
+        availability: "{{ is_number(states('sensor.oprit_enyaq_mileage')) }}"
         state: "{{ prive | round(0) }}"
         attributes:
           toegestaan: "{{ toegestaan_prive }}"
@@ -234,7 +234,7 @@ template:
         unique_id: ennie_km_bijbetalen
         icon: mdi:cash-plus
         unit_of_measurement: EUR
-        availability: "{{ is_number(states('sensor.skoda_enyaq_kilometerstand')) }}"
+        availability: "{{ is_number(states('sensor.oprit_enyaq_mileage')) }}"
         state: "{{ (meer_prive_nu * tarief) | round(2) }}"
         attributes:
           tarief: "{{ tarief }}"
@@ -498,7 +498,7 @@ automation:
     mode: queued
     triggers:
       - trigger: state
-        entity_id: device_tracker.skoda_enyaq_skoda_enyaq
+        entity_id: device_tracker.oprit_enyaq
     conditions:
       - condition: template
         value_template: >
@@ -560,13 +560,13 @@ automation:
     actions:
       - if:
           - condition: template
-            value_template: "{{ is_number(states('sensor.skoda_enyaq_kilometerstand')) }}"
+            value_template: "{{ is_number(states('sensor.oprit_enyaq_mileage')) }}"
         then:
           - action: input_number.set_value
             target:
               entity_id: input_number.ennie_km_stand_jaarstart
             data:
-              value: "{{ states('sensor.skoda_enyaq_kilometerstand') | float }}"
+              value: "{{ states('sensor.oprit_enyaq_mileage') | float }}"
         else:
           - action: persistent_notification.create
             data:
