@@ -14,18 +14,25 @@ The dashboard and the entity names are in **Dutch**. The logic is specific to th
 
 > Ennie is the name of the car. You will see it throughout the entity IDs (`ennie_*`).
 
-> **Note on the Škoda integration**
+> **Note on the Škoda integrations**
 >
-> Ennie is built on the custom [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration. That integration will be phased out soon. After that, this repository will be reworked to use the official Škoda integration in Home Assistant.
+> Smart charging, the charge limit, the backup stop and the km registration run on the **official [Škoda](https://www.home-assistant.io/integrations/skoda/) integration** (Home Assistant 2026.12 or later): battery level, odometer, charging state and power, cable, location and the charging switch.
 >
-> For now that is not possible: the official integration is very limited and **read-only**. Ennie needs to control the car (lock, climate control, timers, flashing lights), and the official integration does not support that.
+> The custom [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration is being phased out, but is still used for what the official integration cannot do yet:
+>
+> - most of the **dashboard**: the battery/range header, doors, windows, bonnet and boot, lock, climate control and timers, flashing lights and horn, charge limit, charging speed and remaining charging time;
+> - the **automatic wake-up** of the car while charging (`button.skoda_enyaq_activeer_auto`);
+> - the odometer reading in the **yearly km overview**.
+>
+> Without MySkoda the packages keep working; those dashboard tiles show *unknown* and the wake-up step does nothing. As the official integration gains features, these parts will move over too.
 
 ## Requirements
 
 | Component | Used for |
 |---|---|
-| Home Assistant (tested on 2026.11) | |
-| [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration | battery, charging state, cable, location, doors and windows |
+| Home Assistant 2026.12 or later | |
+| Official [Škoda](https://www.home-assistant.io/integrations/skoda/) integration | battery, odometer, charging state and power, cable, location, charging switch (used by the packages) |
+| [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration (optional, being phased out) | dashboard extras (doors, windows, lock, climate, timers, charge limit), wake-up while charging |
 | [Zaptec](https://www.home-assistant.io/integrations/zaptec/) integration | charger mode, meter reading, start/stop |
 | Nord Pool integration | hourly day-ahead prices |
 | A P1 / smart meter integration | grid import/export, for the solar surplus |
@@ -91,11 +98,12 @@ The entity IDs come from the author's installation. Replace them with your own (
 | In this repo | What it is |
 |---|---|
 | `sensor.oprit_zaptec_go2_*`, `switch.oprit_zaptec_go2_*`, `binary_sensor.oprit_zaptec_go2_*` | Zaptec charger entities ("oprit" is the charger name) |
-| `sensor.skoda_enyaq_*`, `binary_sensor.skoda_enyaq_*`, `lock.…`, `climate.…`, `device_tracker.skoda_enyaq_skoda_enyaq` | MySkoda entities |
+| `sensor.oprit_enyaq_*`, `binary_sensor.oprit_enyaq_oplaadkabel`, `switch.oprit_enyaq_laden`, `device_tracker.oprit_enyaq` | Official Škoda integration ("oprit" is the area the car is in; the entity IDs follow your own area and vehicle name) |
+| `sensor.skoda_enyaq_*`, `binary_sensor.skoda_enyaq_*`, `button.skoda_enyaq_*`, `lock.…`, `climate.…`, `device_tracker.skoda_enyaq_skoda_enyaq` | MySkoda entities (dashboard, wake-up, odometer in the yearly overview) |
 | `sensor.electricity_meter_energieverbruik` / `…_energieproductie` | P1 meter import/export power |
 | `sensor.nord_pool_nl_huidige_prijs` | Nord Pool current price (also used to find the Nord Pool config entry) |
 
-Zaptec actions target the charger with `device_id: "{{ device_id('sensor.oprit_zaptec_go2_opladermodus') }}"`, so renaming that sensor is enough.
+Smart charging starts, stops and restarts the Zaptec with its button entities (`button.oprit_zaptec_go2_hervat_het_opladen`, `…_stop_het_opladen`, `…_herstart_het_laadstation`); manual charging uses `switch.oprit_zaptec_go2_opladen`. Rename those together with the other Zaptec entities.
 
 ## How smart charging works
 
@@ -170,7 +178,7 @@ All tariffs are set on the dashboard (section *Instellingen*) and kept as histor
 - **Vergoeding werkgever** – reimbursement per kWh from your employer
 - **Maximale all-in prijs** – charge when the all-in price is at or below this
 - **Maximaal laadpercentage** – charge limit for home charging
-- **Netto accucapaciteit** – usable battery capacity in kWh (Škoda Enyaq 60: 59 kWh, 85/85x: 77 kWh). Set this once after installing: it starts at 0, which turns off the battery estimate below. While charging at home, `sensor.ennie_accupercentage` adds the energy measured by the Zaptec since the last MySkoda report (assuming 10 % charging loss), so charging still stops at the limit when the car does not report for a long time. Each new report from the car resets the estimate.
+- **Netto accucapaciteit** – usable battery capacity in kWh (Škoda Enyaq 60: 59 kWh, 85/85x: 77 kWh). Set this once after installing: it starts at 0, which turns off the battery estimate below. While charging at home, `sensor.ennie_accupercentage` adds the energy measured by the Zaptec since the last battery report from the car (assuming 10 % charging loss), so charging still stops at the limit when the car does not report for a long time. Each new report from the car resets the estimate.
 
 ## Privacy and security
 
