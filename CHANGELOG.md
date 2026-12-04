@@ -18,6 +18,10 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 - `script.ennie_km_jaaroverzicht_vastleggen` now reads the odometer from the official integration (`sensor.oprit_enyaq_mileage`).
 - README: the battery header and the yearly-overview odometer are no longer listed as MySkoda-dependent.
 
+### Fixed
+
+- Zaptec Go 2 card: the icons of the session, meter and phase-current rows were blue; they are now green like the icons in the other sections (red stays for a disconnected or offline charger).
+
 ## [2.4.0] - 2026-11-29
 
 ### Added

@@ -1985,7 +1985,7 @@ views:
                                                         ['mdi:current-ac','Stroom fase L3',sensor('sensor.oprit_zaptec_go2_stroom_fase3')]
                       ];
                       const body = rows.map(([icon,label,v]) => `<div style="display:grid;width:100%;grid-template-columns:20px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:37px;">
-                        <ha-icon icon="${icon}" style="--mdc-icon-size:19px;color:${v.color === green || v.color === red ? v.color : 'var(--ec-4d85b3)'}"></ha-icon>
+                        <ha-icon icon="${icon}" style="--mdc-icon-size:19px;color:${v.color === red ? red : green}"></ha-icon>
                         <span style="font-size:13px;color:var(--ec-eafff2);text-align:left;min-width:0;">${esc(label)}</span>
                         <span style="font-size:12px;color:${v.color};font-weight:600;text-align:right;white-space:nowrap;">${esc(v.text)}</span>
                       </div>`).join('');
@@ -3788,7 +3788,7 @@ views:
                                                       ['mdi:current-ac','Stroom fase L3',sensor('sensor.oprit_zaptec_go2_stroom_fase3')]
                     ];
                     const body = rows.map(([icon,label,v]) => `<div style="display:grid;width:100%;grid-template-columns:20px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:37px;">
-                      <ha-icon icon="${icon}" style="--mdc-icon-size:19px;color:${v.color === green || v.color === red ? v.color : 'var(--ec-4d85b3)'}"></ha-icon>
+                      <ha-icon icon="${icon}" style="--mdc-icon-size:19px;color:${v.color === red ? red : green}"></ha-icon>
                       <span style="font-size:13px;color:var(--ec-eafff2);text-align:left;min-width:0;">${esc(label)}</span>
                       <span style="font-size:12px;color:${v.color};font-weight:600;text-align:right;white-space:nowrap;">${esc(v.text)}</span>
                     </div>`).join('');
