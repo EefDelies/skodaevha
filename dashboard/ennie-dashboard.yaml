@@ -1954,11 +1954,13 @@ views:
                       const green = 'var(--ec-50df90)', red = 'var(--ec-ff6868)', muted = 'var(--ec-9bb1aa)';
                       const status = get('binary_sensor.oprit_zaptec_go2_online')?.state;
                       const online = status === 'on' ? {text:'Verbonden',color:green} : status === 'off' ? {text:'Offline',color:red} : {text:'Onbekend',color:muted};
-                      const sensor = id => {
+                      const sensor = (id, dec) => {
                         const e = get(id), v = e?.state;
                         if (!v || ['unknown','unavailable'].includes(v)) return {text:'Onbekend',color:muted};
                         const unit = e.attributes?.unit_of_measurement || '';
-                        return {text: v + (unit ? ' ' + unit : ''),color:'var(--ec-eafff2)'};
+                        const n = Number(v);
+                        const shown = Number.isFinite(n) ? n.toLocaleString('nl-NL', dec === undefined ? {maximumFractionDigits: 3} : {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v;
+                        return {text: shown + (unit ? ' ' + unit : ''),color:'var(--ec-eafff2)'};
                       };
                       const rawMode = get('sensor.oprit_zaptec_go2_opladermodus')?.state;
                       const modeKey = String(rawMode || 'unknown').toLowerCase().trim();
@@ -1979,7 +1981,7 @@ views:
                         ['mdi:ev-station','Laadmodus',modeStatus],
                         ['mdi:counter','Laatste sessie',sensor('sensor.oprit_zaptec_go2_laatste_laadsessie')],
                         ['mdi:lightning-bolt','Huidige sessie',sensor('sensor.oprit_zaptec_go2_totale_laadsessie')],
-                        ['mdi:meter-electric','Meterstand',sensor('sensor.oprit_zaptec_go2_meterwaarde')],
+                        ['mdi:meter-electric','Meterstand',sensor('sensor.oprit_zaptec_go2_meterwaarde',0)],
                                                         ['mdi:current-ac','Stroom fase L1',sensor('sensor.oprit_zaptec_go2_stroom_fase1')],
                                                         ['mdi:current-ac','Stroom fase L2',sensor('sensor.oprit_zaptec_go2_stroom_fase2')],
                                                         ['mdi:current-ac','Stroom fase L3',sensor('sensor.oprit_zaptec_go2_stroom_fase3')]
@@ -3757,11 +3759,13 @@ views:
                     const green = 'var(--ec-50df90)', red = 'var(--ec-ff6868)', muted = 'var(--ec-9bb1aa)';
                     const status = get('binary_sensor.oprit_zaptec_go2_online')?.state;
                     const online = status === 'on' ? {text:'Verbonden',color:green} : status === 'off' ? {text:'Offline',color:red} : {text:'Onbekend',color:muted};
-                    const sensor = id => {
+                    const sensor = (id, dec) => {
                       const e = get(id), v = e?.state;
                       if (!v || ['unknown','unavailable'].includes(v)) return {text:'Onbekend',color:muted};
                       const unit = e.attributes?.unit_of_measurement || '';
-                      return {text: v + (unit ? ' ' + unit : ''),color:'var(--ec-eafff2)'};
+                      const n = Number(v);
+                      const shown = Number.isFinite(n) ? n.toLocaleString('nl-NL', dec === undefined ? {maximumFractionDigits: 3} : {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v;
+                      return {text: shown + (unit ? ' ' + unit : ''),color:'var(--ec-eafff2)'};
                     };
                     const rawMode = get('sensor.oprit_zaptec_go2_opladermodus')?.state;
                     const modeKey = String(rawMode || 'unknown').toLowerCase().trim();
@@ -3782,7 +3786,7 @@ views:
                       ['mdi:ev-station','Laadmodus',modeStatus],
                       ['mdi:counter','Laatste sessie',sensor('sensor.oprit_zaptec_go2_laatste_laadsessie')],
                       ['mdi:lightning-bolt','Huidige sessie',sensor('sensor.oprit_zaptec_go2_totale_laadsessie')],
-                      ['mdi:meter-electric','Meterstand',sensor('sensor.oprit_zaptec_go2_meterwaarde')],
+                      ['mdi:meter-electric','Meterstand',sensor('sensor.oprit_zaptec_go2_meterwaarde',0)],
                                                       ['mdi:current-ac','Stroom fase L1',sensor('sensor.oprit_zaptec_go2_stroom_fase1')],
                                                       ['mdi:current-ac','Stroom fase L2',sensor('sensor.oprit_zaptec_go2_stroom_fase2')],
                                                       ['mdi:current-ac','Stroom fase L3',sensor('sensor.oprit_zaptec_go2_stroom_fase3')]

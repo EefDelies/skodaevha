@@ -21,6 +21,7 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 ### Fixed
 
 - Zaptec Go 2 card: the icons of the session, meter and phase-current rows were blue; they are now green like the icons in the other sections (red stays for a disconnected or offline charger).
+- Zaptec Go 2 card: numbers now use Dutch notation (decimal comma, dot as thousands separator), and the meter reading is rounded to whole kWh.
 
 ## [2.4.0] - 2026-11-29
 
