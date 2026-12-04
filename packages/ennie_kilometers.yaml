@@ -274,7 +274,7 @@ script:
           retour: "{{ states('input_number.ennie_km_kantoor_retour') | float(0) }}"
           start: "{{ state_attr('sensor.ennie_km_dit_jaar', 'startdatum') | default(jaar ~ '-01-01', true) }}"
           stand_begin: "{{ states('input_number.ennie_km_stand_jaarstart') | float(0) }}"
-          stand_nu: "{{ states('sensor.skoda_enyaq_kilometerstand') | float(0) }}"
+          stand_nu: "{{ states('sensor.oprit_enyaq_mileage') | float(0) }}"
           titel: >-
             {%- set f = '{:,.0f}' -%}
             {{ jaar }}{{ '' if eind else ' (tussenstand ' ~ now().strftime('%d-%m') ~ ')' }}

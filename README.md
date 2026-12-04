@@ -20,9 +20,10 @@ The dashboard and the entity names are in **Dutch**. The logic is specific to th
 >
 > The custom [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration is being phased out, but is still used for what the official integration cannot do yet:
 >
-> - most of the **dashboard**: the battery/range header, doors, windows, bonnet and boot, lock, climate control and timers, flashing lights and horn, charge limit, charging speed and remaining charging time;
-> - the **automatic wake-up** of the car while charging (`button.skoda_enyaq_activeer_auto`);
-> - the odometer reading in the **yearly km overview**.
+> - most of the **dashboard**: doors, windows, bonnet and boot, lock, climate control and timers, flashing lights and horn, charge limit, charging speed and remaining charging time;
+> - the **automatic wake-up** of the car while charging (`button.skoda_enyaq_activeer_auto`).
+>
+> The dashboard's battery/range header already uses the official integration; it only still reads MySkoda's connection state and last-update time, with a fallback when MySkoda is missing.
 >
 > Without MySkoda the packages keep working; those dashboard tiles show *unknown* and the wake-up step does nothing. As the official integration gains features, these parts will move over too.
 
@@ -99,7 +100,7 @@ The entity IDs come from the author's installation. Replace them with your own (
 |---|---|
 | `sensor.oprit_zaptec_go2_*`, `switch.oprit_zaptec_go2_*`, `binary_sensor.oprit_zaptec_go2_*` | Zaptec charger entities ("oprit" is the charger name) |
 | `sensor.oprit_enyaq_*`, `binary_sensor.oprit_enyaq_oplaadkabel`, `switch.oprit_enyaq_laden`, `device_tracker.oprit_enyaq` | Official Škoda integration ("oprit" is the area the car is in; the entity IDs follow your own area and vehicle name) |
-| `sensor.skoda_enyaq_*`, `binary_sensor.skoda_enyaq_*`, `button.skoda_enyaq_*`, `lock.…`, `climate.…`, `device_tracker.skoda_enyaq_skoda_enyaq` | MySkoda entities (dashboard, wake-up, odometer in the yearly overview) |
+| `sensor.skoda_enyaq_*`, `binary_sensor.skoda_enyaq_*`, `button.skoda_enyaq_*`, `lock.…`, `climate.…`, `device_tracker.skoda_enyaq_skoda_enyaq` | MySkoda entities (dashboard tiles, wake-up) |
 | `sensor.electricity_meter_energieverbruik` / `…_energieproductie` | P1 meter import/export power |
 | `sensor.nord_pool_nl_huidige_prijs` | Nord Pool current price (also used to find the Nord Pool config entry) |
 

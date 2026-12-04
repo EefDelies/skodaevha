@@ -161,7 +161,7 @@ views:
       type: vertical-stack
       cards:
       - type: custom:button-card
-        entity: sensor.skoda_enyaq_accupercentage
+        entity: sensor.oprit_enyaq_battery_state_of_charge
         show_icon: false
         show_name: false
         show_state: false
@@ -169,26 +169,27 @@ views:
           content: |-
             [[[
              const s=(id)=>states[id]?.state ?? 'unknown';
-             const battery=Number(s('sensor.skoda_enyaq_accupercentage'));
+             const battery=Number(s('sensor.oprit_enyaq_battery_state_of_charge'));
              const pct=Number.isFinite(battery)?Math.max(0,Math.min(100,battery)):null;
-             const range=s('sensor.skoda_enyaq_actieradius');
+             const range=s('sensor.oprit_enyaq_electric_range');
              const connected=s('binary_sensor.skoda_enyaq_verbonden')==='on';
-             const cable=s('binary_sensor.skoda_enyaq_laadkabel')==='on';
-             const status=s('sensor.skoda_enyaq_laadstatus');
+             const cable=s('binary_sensor.oprit_enyaq_oplaadkabel')==='on';
+             const status=s('sensor.oprit_enyaq_charging_state');
              const zaptecMode=s('sensor.oprit_zaptec_go2_opladermodus');
              const limit=Number(s('input_number.ennie_max_laadpercentage'));
-             const validPct=pct!==null && s('sensor.skoda_enyaq_accupercentage')!=='unknown' && s('sensor.skoda_enyaq_accupercentage')!=='unavailable';
+             const validPct=pct!==null && s('sensor.oprit_enyaq_battery_state_of_charge')!=='unknown' && s('sensor.oprit_enyaq_battery_state_of_charge')!=='unavailable';
              const limitReached=validPct && Number.isFinite(limit) && limit>0 && pct>=limit;
              const charging=zaptecMode==='connected_charging';
              const locA=states['sensor.ennie_laadlocatie']?.attributes||{};
              const extern=!charging && s('sensor.ennie_laadlocatie')==='extern';
              const extKw=Number(locA.vermogen_kw);
              const extPlug=!charging && !extern && zaptecMode==='disconnected' && cable;
-             const atHome=s('device_tracker.skoda_enyaq_skoda_enyaq')==='home';
+             const atHome=s('device_tracker.oprit_enyaq')==='home';
              const extPlugDetail=`${locA.plaats && locA.plaats!=='Thuis' ? locA.plaats+' · ' : ''}${validPct && pct>=100 ? 'Accu vol' : status==='conserving' ? 'Accu op peil' : status==='charging_interrupted' ? 'Laden onderbroken' : 'Niet aan het laden'}`;
              const chargeText=extern?`Laadt extern<span class="ennie-ext-sep"> · </span><span class="ennie-ext-detail">${locA.plaats||'Onderweg'}${Number.isFinite(extKw)&&extKw>0?' · '+extKw.toLocaleString('nl-NL',{maximumFractionDigits:1})+' kW':''}</span>`:extPlug&&atHome?`Lader ziet Ennie niet<span class="ennie-ext-sep"> · </span><span class="ennie-ext-detail">Controleer de stekker of herstart de Zaptec</span>`:extPlug?`Extern aangesloten<span class="ennie-ext-sep"> · </span><span class="ennie-ext-detail">${extPlugDetail}</span>`:charging?'Aan het laden':zaptecMode==='connected_finished'?(limitReached?'Laadlimiet bereikt':'Laden onderbroken'):zaptecMode==='connected_requesting'?'Wachten op laden':zaptecMode==='disconnected'?'Niet aangesloten':zaptecMode==='unknown'||zaptecMode==='unavailable'?'Laadstatus onbekend':status==='charging_interrupted'?'Laden onderbroken':'Niet aan het laden';
              const cableText=cable?'Laadkabel aangesloten':'Laadkabel losgekoppeld';
-             const updatedRaw=s('sensor.skoda_enyaq_laatst_bijgewerkt');
+             const mysUpd=s('sensor.skoda_enyaq_laatst_bijgewerkt');
+             const updatedRaw=!['unknown','unavailable'].includes(mysUpd)?mysUpd:(states['sensor.oprit_enyaq_battery_state_of_charge']?.last_changed||'unknown');
              const updatedDate=new Date(updatedRaw);
              const updatedMs=updatedDate.getTime();
              const updatedAge=Number.isFinite(updatedMs)?Math.max(0,Math.floor((Date.now()-updatedMs)/60000)):null;
@@ -268,9 +269,9 @@ views:
                      <div style="min-width:0;flex:1"><div style="font-size:clamp(18px,1.45vw,23px);line-height:1.1;white-space:nowrap;font-weight:750">${pct===null?'—':pct+'%'}</div><div style="font-size:11px;color:#c6dbd0">Accu</div><div style="height:6px;border-radius:5px;background:#173c31;margin-top:8px"><div style="width:${pct??0}%;height:100%;background:${col};border-radius:5px"></div></div></div>
                    </div>
                    <div style="width:1px;height:65%;background:#44685c"></div>
-                   <div onclick="event.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', {detail:{entityId:'sensor.skoda_enyaq_actieradius'},bubbles:true,composed:true}));" style="min-width:0;display:flex;align-items:center;gap:3px;cursor:pointer">
+                   <div onclick="event.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', {detail:{entityId:'sensor.oprit_enyaq_electric_range'},bubbles:true,composed:true}));" style="min-width:0;display:flex;align-items:center;gap:3px;cursor:pointer">
                      <ha-icon icon="mdi:car" style="--mdc-icon-size:20px;color:#e9f7f1;flex-shrink:0"></ha-icon>
-                     <div style="min-width:0;flex:1"><div style="font-size:clamp(13px,1.0vw,17px);font-weight:750;white-space:nowrap;letter-spacing:-.5px">${range==='unknown'||range==='unavailable'?'—':range+' km'}</div><div style="font-size:11px;color:#c6dbd0">Actieradius</div></div>
+                     <div style="min-width:0;flex:1"><div style="font-size:clamp(13px,1.0vw,17px);font-weight:750;white-space:nowrap;letter-spacing:-.5px">${Number.isFinite(Number(range))&&range!==''?Math.round(Number(range))+' km':'—'}</div><div style="font-size:11px;color:#c6dbd0">Actieradius</div></div>
                    </div>
                  </div>
                  <div class="${charging||extern ? 'ennie-charge-active' : ''}" style="flex:.85;min-height:0;border:1px solid #12533c;border-radius:14px;background-color:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:12px 11px;box-sizing:border-box;${charging ? 'animation:ennie-charge-breathe 2.7s ease-in-out infinite;' : extern ? 'animation:ennie-charge-breathe-ext 2.7s ease-in-out infinite;' : ''}">
@@ -304,16 +305,16 @@ views:
             - height: 100%
             - overflow: hidden
         triggers_update:
-        - sensor.skoda_enyaq_accupercentage
-        - sensor.skoda_enyaq_actieradius
+        - sensor.oprit_enyaq_battery_state_of_charge
+        - sensor.oprit_enyaq_electric_range
         - binary_sensor.skoda_enyaq_verbonden
-        - binary_sensor.skoda_enyaq_laadkabel
-        - sensor.skoda_enyaq_laadstatus
+        - binary_sensor.oprit_enyaq_oplaadkabel
+        - sensor.oprit_enyaq_charging_state
         - sensor.skoda_enyaq_laatst_bijgewerkt
         - sensor.oprit_zaptec_go2_opladermodus
         - input_number.ennie_max_laadpercentage
         - sensor.ennie_laadlocatie
-        - device_tracker.skoda_enyaq_skoda_enyaq
+        - device_tracker.oprit_enyaq
         update_timer: 60000
         extra_styles: |2-
 
