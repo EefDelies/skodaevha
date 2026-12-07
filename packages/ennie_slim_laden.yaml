@@ -484,6 +484,38 @@ template:
         state: >
           {% set _ = now() %}
           {{ expand(integration_entities('skoda')) | map(attribute='last_reported') | max }}
+  - sensor:
+    # V7.9: laadsnelheid in km/u (vervangt de MySkoda-sensor). Geschat als
+    # laadvermogen x km per kWh. km per kWh volgt uit de actuele actieradius
+    # gedeeld door de energie in de accu (accupercentage x netto capaciteit).
+    # Laadvermogen: thuis gemeten door de Zaptec, anders door de auto zelf.
+    # Laadverlies telt niet mee, dus de waarde is iets aan de hoge kant.
+      - name: Ennie laadsnelheid
+        unique_id: ennie_laadsnelheid
+        icon: mdi:speedometer
+        unit_of_measurement: km/h
+        state_class: measurement
+        availability: >
+          {{ is_number(states('sensor.oprit_enyaq_electric_range'))
+             and states('sensor.oprit_enyaq_battery_state_of_charge') | float(0) >= 5
+             and states('input_number.ennie_accucapaciteit') | float(0) > 0 }}
+        state: >
+          {% set soc = states('sensor.oprit_enyaq_battery_state_of_charge') | float(0) %}
+          {% set cap = states('input_number.ennie_accucapaciteit') | float(0) %}
+          {% set km_kwh = states('sensor.oprit_enyaq_electric_range') | float(0) / (soc / 100 * cap) %}
+          {% set kw = states('sensor.oprit_zaptec_go2_laadvermogen') | float(0) / 1000
+               if is_state('sensor.oprit_zaptec_go2_opladermodus', 'connected_charging')
+               else (states('sensor.oprit_enyaq_charging_power') | float(0)
+                     if is_state('sensor.oprit_enyaq_charging_state', 'charging') else 0) %}
+          {{ (kw * km_kwh) | round(1) }}
+        attributes:
+          km_per_kwh: >
+            {% set soc = states('sensor.oprit_enyaq_battery_state_of_charge') | float(0) %}
+            {% set cap = states('input_number.ennie_accucapaciteit') | float(0) %}
+            {{ (states('sensor.oprit_enyaq_electric_range') | float(0) / (soc / 100 * cap)) | round(2) if soc >= 5 and cap > 0 else none }}
+          bron: >
+            {{ 'Zaptec' if is_state('sensor.oprit_zaptec_go2_opladermodus', 'connected_charging')
+               else 'auto' if is_state('sensor.oprit_enyaq_charging_state', 'charging') else 'geen' }}
 sensor:
   # V7.1: tijdgewogen gemiddelde zonne-overschot over 10 minuten (dempt wolken).
   # average_step: elke waarde telt zolang hij gold. keep_last_sample: na een

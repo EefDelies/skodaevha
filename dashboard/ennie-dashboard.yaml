@@ -787,7 +787,7 @@ views:
                       ]]]
                   extra_styles: 'ha-card {background:linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))!important;border:1px solid var(--ec-174c3f)!important;border-radius:17px!important;box-shadow:0 3px 14px #0004!important;color:var(--ec-eafff2)!important;} #container {width:100%!important;height:112px!important;min-height:112px!important;display:grid!important;grid-template-areas:"content"!important;grid-template-rows:112px!important;align-items:center!important;justify-items:center!important;} #custom_fields {grid-area:content!important;width:100%!important;height:112px!important;display:flex!important;align-items:center!important;justify-content:center!important;} ha-card {height:112px!important;min-height:112px!important;max-height:112px!important;box-sizing:border-box!important;}'
                 - type: custom:button-card
-                  entity: sensor.skoda_enyaq_laadsnelheid
+                  entity: sensor.ennie_laadsnelheid
                   show_icon: false
                   show_name: false
                   show_label: false
@@ -795,7 +795,7 @@ views:
                   tap_action:
                     action: more-info
                   triggers_update:
-                  - sensor.skoda_enyaq_laadsnelheid
+                  - sensor.ennie_laadsnelheid
                   - sensor.oprit_zaptec_go2_opladermodus
                   - switch.oprit_zaptec_go2_opladen
                   - sensor.ennie_laadlocatie
@@ -2131,7 +2131,7 @@ views:
                         ]]]
                     extra_styles: 'ha-card {background:linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))!important;border:1px solid var(--ec-174c3f)!important;border-radius:17px!important;box-shadow:0 3px 14px #0004!important;color:var(--ec-eafff2)!important;} #container {width:100%!important;height:112px!important;min-height:112px!important;display:grid!important;grid-template-areas:"content"!important;grid-template-rows:112px!important;align-items:center!important;justify-items:center!important;} #custom_fields {grid-area:content!important;width:100%!important;height:112px!important;display:flex!important;align-items:center!important;justify-content:center!important;} ha-card {height:112px!important;min-height:112px!important;max-height:112px!important;box-sizing:border-box!important;}'
                   - type: custom:button-card
-                    entity: sensor.skoda_enyaq_laadsnelheid
+                    entity: sensor.ennie_laadsnelheid
                     show_icon: false
                     show_name: false
                     show_label: false
@@ -2139,7 +2139,7 @@ views:
                     tap_action:
                       action: more-info
                     triggers_update:
-                    - sensor.skoda_enyaq_laadsnelheid
+                    - sensor.ennie_laadsnelheid
                     - sensor.oprit_zaptec_go2_opladermodus
                     - switch.oprit_zaptec_go2_opladen
                     - sensor.ennie_laadlocatie

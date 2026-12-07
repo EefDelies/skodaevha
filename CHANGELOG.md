@@ -11,6 +11,7 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 ### Added
 
 - `sensor.ennie_skoda_laatst_bijgewerkt` (in `packages/ennie_slim_laden.yaml`): the last time the official Škoda integration fetched data for the car (latest `last_reported` of its entities, re-evaluated every minute). Replaces MySkoda's "last updated" sensor on the dashboard.
+- `sensor.ennie_laadsnelheid`: estimated charging speed in km/h, calculated as charging power (Zaptec at home, otherwise the car) times km per kWh (current range divided by battery level × `input_number.ennie_accucapaciteit`). Replaces MySkoda's charging-speed sensor on the dashboard; charging losses are not taken into account.
 
 ### Changed
 
