@@ -8,6 +8,22 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+### Added
+
+- `sensor.ennie_skoda_laatst_bijgewerkt` (in `packages/ennie_slim_laden.yaml`): the last time the official Škoda integration fetched data for the car (latest `last_reported` of its entities, re-evaluated every minute). Replaces MySkoda's "last updated" sensor on the dashboard.
+
+### Changed
+
+- Dashboard moved from MySkoda to the official Škoda integration: charging state, power, charge type, remaining charging time, charge limit, battery level, range, odometer, cable, lock state, climate control, location and the charging switch now use the `oprit_enyaq_*` entities. MySkoda's connection state is replaced by `binary_sensor.ennie_skoda_gegevens_actueel`.
+- The remaining-charging-time tile handles the official `time_to_full_charge` sensor, which is a timestamp instead of a number of minutes.
+- The car picture with individual doors and windows is replaced by a list of doors, windows, boot, bonnet, lock and lights: red when open/unlocked/on, green when closed/locked/off. The official integration only reports doors and windows as a group.
+- The car info tile now shows data actuality, last update, odometer, charging cable and location; outside temperature, next service, software version, connection state and charging-cable lock (MySkoda only) are removed.
+- README: MySkoda is no longer needed; only a few tiles without an official equivalent still reference it.
+
+### Removed
+
+- `Ennie - Automatisch wakker maken` (`ennie_automatisch_wakker_maken`): waking the car was only possible through MySkoda, which no longer works.
+
 ## [2.5.0] - 2026-12-07
 
 ### Changed

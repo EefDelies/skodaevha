@@ -18,14 +18,9 @@ The dashboard and the entity names are in **Dutch**. The logic is specific to th
 >
 > Smart charging, the charge limit, the backup stop and the km registration run on the **official [Škoda](https://www.home-assistant.io/integrations/skoda/) integration** (Home Assistant 2026.12 or later): battery level, odometer, charging state and power, cable, location and the charging switch.
 >
-> The custom [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration is being phased out, but is still used for what the official integration cannot do yet:
+> The custom [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration no longer works (Škoda closed the old API to unofficial clients) and is no longer needed. The dashboard now uses the official integration everywhere it can, including a simple open/closed list for doors, windows, boot, bonnet, lock and lights (the official integration only reports doors and windows as a group).
 >
-> - most of the **dashboard**: doors, windows, bonnet and boot, lock, climate control and timers, flashing lights and horn, charge limit, charging speed and remaining charging time;
-> - the **automatic wake-up** of the car while charging (`button.skoda_enyaq_activeer_auto`).
->
-> The dashboard's battery/range header already uses the official integration; it only still reads MySkoda's connection state and last-update time, with a fallback when MySkoda is missing.
->
-> Without MySkoda the packages keep working; those dashboard tiles show *unknown* and the wake-up step does nothing. As the official integration gains features, these parts will move over too.
+> A few dashboard tiles still point to MySkoda entities, because the official integration has no equivalent yet: lock/unlock control, flashing lights and horn, climate timers and charging speed (km/h). Without MySkoda they show *unavailable*. The automatic wake-up has been removed.
 
 ## Requirements
 
@@ -100,7 +95,7 @@ The entity IDs come from the author's installation. Replace them with your own (
 |---|---|
 | `sensor.oprit_zaptec_go2_*`, `switch.oprit_zaptec_go2_*`, `binary_sensor.oprit_zaptec_go2_*` | Zaptec charger entities ("oprit" is the charger name) |
 | `sensor.oprit_enyaq_*`, `binary_sensor.oprit_enyaq_oplaadkabel`, `switch.oprit_enyaq_laden`, `device_tracker.oprit_enyaq` | Official Škoda integration ("oprit" is the area the car is in; the entity IDs follow your own area and vehicle name) |
-| `sensor.skoda_enyaq_*`, `binary_sensor.skoda_enyaq_*`, `button.skoda_enyaq_*`, `lock.…`, `climate.…`, `device_tracker.skoda_enyaq_skoda_enyaq` | MySkoda entities (dashboard tiles, wake-up) |
+| `lock.skoda_enyaq_*`, `button.skoda_enyaq_*`, `switch.skoda_enyaq_airconditioning_timer_*`, `sensor.skoda_enyaq_laadsnelheid` | Former MySkoda entities on a few dashboard tiles without an official equivalent (optional) |
 | `sensor.electricity_meter_energieverbruik` / `…_energieproductie` | P1 meter import/export power |
 | `sensor.nord_pool_nl_huidige_prijs` | Nord Pool current price (also used to find the Nord Pool config entry) |
 

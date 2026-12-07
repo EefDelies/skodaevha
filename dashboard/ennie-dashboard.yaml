@@ -172,7 +172,7 @@ views:
              const battery=Number(s('sensor.oprit_enyaq_battery_state_of_charge'));
              const pct=Number.isFinite(battery)?Math.max(0,Math.min(100,battery)):null;
              const range=s('sensor.oprit_enyaq_electric_range');
-             const connected=s('binary_sensor.skoda_enyaq_verbonden')==='on';
+             const connected=s('binary_sensor.ennie_skoda_gegevens_actueel')==='on';
              const cable=s('binary_sensor.oprit_enyaq_oplaadkabel')==='on';
              const status=s('sensor.oprit_enyaq_charging_state');
              const zaptecMode=s('sensor.oprit_zaptec_go2_opladermodus');
@@ -188,7 +188,7 @@ views:
              const extPlugDetail=`${locA.plaats && locA.plaats!=='Thuis' ? locA.plaats+' · ' : ''}${validPct && pct>=100 ? 'Accu vol' : status==='conserving' ? 'Accu op peil' : status==='charging_interrupted' ? 'Laden onderbroken' : 'Niet aan het laden'}`;
              const chargeText=extern?`Laadt extern<span class="ennie-ext-sep"> · </span><span class="ennie-ext-detail">${locA.plaats||'Onderweg'}${Number.isFinite(extKw)&&extKw>0?' · '+extKw.toLocaleString('nl-NL',{maximumFractionDigits:1})+' kW':''}</span>`:extPlug&&atHome?`Lader ziet Ennie niet<span class="ennie-ext-sep"> · </span><span class="ennie-ext-detail">Controleer de stekker of herstart de Zaptec</span>`:extPlug?`Extern aangesloten<span class="ennie-ext-sep"> · </span><span class="ennie-ext-detail">${extPlugDetail}</span>`:charging?'Aan het laden':zaptecMode==='connected_finished'?(limitReached?'Laadlimiet bereikt':'Laden onderbroken'):zaptecMode==='connected_requesting'?'Wachten op laden':zaptecMode==='disconnected'?'Niet aangesloten':zaptecMode==='unknown'||zaptecMode==='unavailable'?'Laadstatus onbekend':status==='charging_interrupted'?'Laden onderbroken':'Niet aan het laden';
              const cableText=cable?'Laadkabel aangesloten':'Laadkabel losgekoppeld';
-             const mysUpd=s('sensor.skoda_enyaq_laatst_bijgewerkt');
+             const mysUpd=s('sensor.ennie_skoda_laatst_bijgewerkt');
              const updatedRaw=!['unknown','unavailable'].includes(mysUpd)?mysUpd:(states['sensor.oprit_enyaq_battery_state_of_charge']?.last_changed||'unknown');
              const updatedDate=new Date(updatedRaw);
              const updatedMs=updatedDate.getTime();
@@ -278,7 +278,7 @@ views:
                    <ha-icon icon="mdi:power-plug" style="--mdc-icon-size:28px;color:#e9f7f1"></ha-icon>
                    <div style="flex:1;min-width:0"><div style="font-size:clamp(12px,1.1vw,17px);font-weight:650">${chargeText}</div></div>
                  </div>
-                 <div onclick="event.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', {detail:{entityId:'sensor.skoda_enyaq_laatst_bijgewerkt'},bubbles:true,composed:true}));" style="flex:.78;min-height:0;border:1px solid #12533c;border-radius:14px;background:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:7px 11px;box-sizing:border-box;cursor:pointer">
+                 <div onclick="event.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', {detail:{entityId:'sensor.ennie_skoda_laatst_bijgewerkt'},bubbles:true,composed:true}));" style="flex:.78;min-height:0;border:1px solid #12533c;border-radius:14px;background:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:7px 11px;box-sizing:border-box;cursor:pointer">
                    <ha-icon icon="mdi:refresh" style="--mdc-icon-size:25px;color:#48df96;flex-shrink:0"></ha-icon>
                    <div style="min-width:0;flex:1;text-align:left"><div style="font-size:clamp(10px,.95vw,14px);font-weight:650;line-height:1.15;white-space:normal">Gegevens bijgewerkt</div><div style="font-size:clamp(10px,.8vw,12px);color:#c6dbd0;line-height:1.2;margin-top:3px">${updatedText}</div></div>
                  </div>
@@ -307,10 +307,10 @@ views:
         triggers_update:
         - sensor.oprit_enyaq_battery_state_of_charge
         - sensor.oprit_enyaq_electric_range
-        - binary_sensor.skoda_enyaq_verbonden
+        - binary_sensor.ennie_skoda_gegevens_actueel
         - binary_sensor.oprit_enyaq_oplaadkabel
         - sensor.oprit_enyaq_charging_state
-        - sensor.skoda_enyaq_laatst_bijgewerkt
+        - sensor.ennie_skoda_laatst_bijgewerkt
         - sensor.oprit_zaptec_go2_opladermodus
         - input_number.ennie_max_laadpercentage
         - sensor.ennie_laadlocatie
@@ -846,7 +846,8 @@ views:
                       const extern=!laden && hass.states['sensor.ennie_laadlocatie']?.state==='extern';
                       const actief=laden||extern;
                       const raw=entity?.state;
-                      const n=Number(raw);
+                      const ts=Date.parse(raw);
+                      const n=Number.isFinite(Number(raw))?Number(raw):(Number.isFinite(ts)?Math.max(0,(ts-Date.now())/60000):NaN);
                       const valid=raw!==undefined && raw!==null && !['unknown','unavailable','none',''].includes(String(raw).toLowerCase()) && Number.isFinite(n);
                       const value=!actief ? 'Niet aan het laden' : valid ? `${n.toLocaleString('nl-NL',{maximumFractionDigits:1})} km/u${extern?' · extern':''}` : (extern?'Laadt extern':'Onbekend');
                       const color=extern?'var(--ec-559bd5)':!laden?'var(--ec-559bd5)':!valid?'var(--ec-a6c5b9)':n>0?'var(--ec-50df90)':'var(--ec-559bd5)';
@@ -854,7 +855,7 @@ views:
                       ]]]
                   extra_styles: 'ha-card {background:linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))!important;border:1px solid var(--ec-174c3f)!important;border-radius:17px!important;box-shadow:0 3px 14px #0004!important;color:var(--ec-eafff2)!important;} #container {width:100%!important;height:112px!important;min-height:112px!important;display:grid!important;grid-template-areas:"content"!important;grid-template-rows:112px!important;align-items:center!important;justify-items:center!important;} #custom_fields {grid-area:content!important;width:100%!important;height:112px!important;display:flex!important;align-items:center!important;justify-content:center!important;} ha-card {height:112px!important;min-height:112px!important;max-height:112px!important;box-sizing:border-box!important;}'
                 - type: custom:button-card
-                  entity: sensor.skoda_enyaq_laadtijd_resterend
+                  entity: sensor.oprit_enyaq_time_to_full_charge
                   show_icon: false
                   show_name: false
                   show_label: false
@@ -862,13 +863,13 @@ views:
                   tap_action:
                     action: more-info
                   triggers_update:
-                  - sensor.skoda_enyaq_laadtijd_resterend
+                  - sensor.oprit_enyaq_time_to_full_charge
                   - sensor.oprit_zaptec_go2_opladermodus
                   - switch.oprit_zaptec_go2_opladen
                   - sensor.ennie_laadlocatie
-                  - sensor.skoda_enyaq_laadlimiet_in_procenten
+                  - number.oprit_enyaq_laadlimiet
                   - input_number.ennie_max_laadpercentage
-                  - sensor.skoda_enyaq_accupercentage
+                  - sensor.oprit_enyaq_battery_state_of_charge
                   styles:
                     card:
                     - 'height: 112px'
@@ -920,12 +921,13 @@ views:
                       const missing=raw===undefined || raw===null || ['unknown','unavailable','none',''].includes(String(raw).toLowerCase());
                       let value='Onbekend';
                       if (!missing) {
-                        const n=Number(raw);
+                        const ts=Date.parse(raw);
+                      const n=Number.isFinite(Number(raw))?Number(raw):(Number.isFinite(ts)?Math.max(0,(ts-Date.now())/60000):NaN);
                         if (Number.isFinite(n) && n>=0) {
                           let minutes=unit==='h' || unit==='uur' || unit==='hours' ? Math.round(n*60) : unit==='s' || unit==='sec' || unit==='seconds' ? Math.round(n/60) : Math.round(n);
-                          const lim=Number(hass.states['sensor.skoda_enyaq_laadlimiet_in_procenten']?.state);
+                          const lim=Number(hass.states['number.oprit_enyaq_laadlimiet']?.state);
                           const maxP=Number(hass.states['input_number.ennie_max_laadpercentage']?.state);
-                          const soc=Number(hass.states['sensor.skoda_enyaq_accupercentage']?.state);
+                          const soc=Number(hass.states['sensor.oprit_enyaq_battery_state_of_charge']?.state);
                           let tot='';
                           if (Number.isFinite(lim) && Number.isFinite(maxP) && Number.isFinite(soc) && maxP>0 && maxP<lim && soc<lim) {
                             minutes = soc>=maxP ? 0 : Math.round(minutes*(maxP-soc)/(lim-soc));
@@ -1417,7 +1419,7 @@ views:
               custom_fields:
                 action: <span style="display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:29px;padding:0 8px;box-sizing:border-box;border:1px solid var(--ec-43bf80);border-radius:15px;background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:11px;font-weight:600">Activeer</span>
             - type: custom:button-card
-              entity: climate.skoda_enyaq_luchtbehandeling
+              entity: climate.oprit_enyaq_airco
               show_name: true
               show_icon: true
               show_state: false
@@ -1429,7 +1431,7 @@ views:
                 action: call-service
                 service: climate.set_hvac_mode
                 service_data:
-                  entity_id: climate.skoda_enyaq_luchtbehandeling
+                  entity_id: climate.oprit_enyaq_airco
                   hvac_mode: '[[[ return entity.state === ''off'' ? ''heat_cool'' : ''off''; ]]]'
               styles:
                 card:
@@ -1475,7 +1477,7 @@ views:
               custom_fields:
                 toggle: '[[[ const on = entity?.state === ''heat_cool''; const valid = [''heat_cool'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
               triggers_update:
-              - climate.skoda_enyaq_luchtbehandeling
+              - climate.oprit_enyaq_airco
               state:
               - value: unavailable
                 styles:
@@ -1648,39 +1650,21 @@ views:
                   panel: |-
                     [[[
                     const st = id => states[id]?.state ?? 'unavailable';
-                    const tone = id => st(id)==='off' ? 'var(--ec-48df96)' : st(id)==='on' ? 'var(--ec-ff646c)' : 'var(--ec-91a19e)';
-                    const word = id => st(id)==='off' ? 'Gesloten' : st(id)==='on' ? 'Open' : 'Onbekend';
-                    const item = (title,id,kind) => `<div class="ennie-item">
-                      <ha-icon icon="${kind==='window'?'mdi:window-closed':'mdi:car-door'}" style="color:${tone(id)};--mdc-icon-size:19px;flex-shrink:0"></ha-icon>
-                      <div class="ennie-copy"><strong>${title}</strong><small style="color:${tone(id)}">${word(id)}</small></div>
-                    </div>`;
-                    const footer = (title,id,kind,icon) => {
-                     const s=st(id), good=s==='off', known=s==='on'||good;
-                     const label=!known?'Onbekend':kind==='lock'?(good?'Vergrendeld':'Ontgrendeld'):(good?'Gesloten':'Open');
-                     return `<div class="ennie-foot"><ha-icon icon="${icon}" style="color:${known?(good?'var(--ec-48df96)':'var(--ec-ff646c)'):'var(--ec-91a19e)'};--mdc-icon-size:23px"></ha-icon><strong>${title}</strong><small style="color:${known?(good?'var(--ec-48df96)':'var(--ec-ff646c)'):'var(--ec-91a19e)'}">${label}</small></div>`;
-                    };
-                    return `<div class="ennie-panel">
-                      <div class="ennie-main">
-                        <div class="ennie-stack">
-                          ${item('Deur linksvoor','binary_sensor.skoda_enyaq_deur_linksvoor','door')}
-                          ${item('Raam linksvoor','binary_sensor.skoda_enyaq_raam_linksvoor','window')}
-                          ${item('Deur linksachter','binary_sensor.skoda_enyaq_deur_linksachter','door')}
-                          ${item('Raam linksachter','binary_sensor.skoda_enyaq_raam_linksachter','window')}
-                        </div>
-                        <div class="ennie-center">
-                          ${footer('Motorkap','binary_sensor.skoda_enyaq_motorkap','hood','mdi:car-wrench')}
-                          <div class="ennie-car"><div class="ennie-car-image"><img src="/local/ennie/ennie-bovenaanzicht.webp?v=2"
-                    alt="Ennie bovenaanzicht"><div class="ennie-roof-lock" title="${st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='off'?'Vergrendeld':st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='on'?'Ontgrendeld':'Vergrendelstatus onbekend'}"><ha-icon icon="${st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='off'?'mdi:lock':st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='on'?'mdi:lock-open-variant':'mdi:lock-question'}" style="--mdc-icon-size:27px;color:${st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='off'?'var(--ec-48df96)':st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='on'?'var(--ec-ffd54f)':'var(--ec-91a19e)'};filter:drop-shadow(0 1px 3px var(--ec-001c14))"></ha-icon></div></div></div>
-                          ${footer('Kofferbak','binary_sensor.skoda_enyaq_kofferbak','trunk','mdi:car-back')}
-                        </div>
-                        <div class="ennie-stack">
-                          ${item('Deur rechtsvoor','binary_sensor.skoda_enyaq_deur_rechtsvoor','door')}
-                          ${item('Raam rechtsvoor','binary_sensor.skoda_enyaq_raam_rechtsvoor','window')}
-                          ${item('Deur rechtsachter','binary_sensor.skoda_enyaq_deur_rechtsachter','door')}
-                          ${item('Raam rechtsachter','binary_sensor.skoda_enyaq_raam_rechtsachter','window')}
-                        </div>
-                      </div>
-                    </div>`;
+                    const rows = [
+                      ['mdi:car-door','Deuren','binary_sensor.oprit_enyaq_deuren','Open','Dicht'],
+                      ['mdi:window-closed-variant','Ramen','binary_sensor.oprit_enyaq_ramen','Open','Dicht'],
+                      ['mdi:car-back','Kofferbak','binary_sensor.oprit_enyaq_kofferbak','Open','Dicht'],
+                      ['mdi:car-wrench','Motorkap','binary_sensor.oprit_enyaq_motorkap','Open','Dicht'],
+                      ['mdi:car-key','Slot','binary_sensor.oprit_enyaq_slot','Ontgrendeld','Vergrendeld'],
+                      ['mdi:car-light-dimmed','Lichten','binary_sensor.oprit_enyaq_lichten','Aan','Uit']
+                    ];
+                    const html = rows.map(([icon,label,id,onT,offT]) => {
+                      const s = st(id), known = s==='on' || s==='off';
+                      const color = !known ? 'var(--ec-91a19e)' : s==='on' ? 'var(--ec-ff646c)' : 'var(--ec-48df96)';
+                      const text = !known ? 'Onbekend' : s==='on' ? onT : offT;
+                      return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:20px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
+                    }).join('');
+                    return `<div class="ennie-list">${html}</div>`;
                     ]]]
                 styles:
                   card:
@@ -1707,64 +1691,18 @@ views:
                     - 'max-width: 100%'
                 extra_styles: |2
 
-                  .ennie-panel{width:100%;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;}
-                  .ennie-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,.95fr) minmax(0,1fr);align-items:stretch;gap:6px;min-width:0;}
-                  .ennie-stack{display:grid;grid-template-rows:repeat(4,minmax(57px,1fr));gap:7px;min-width:0;}
-                  .ennie-item{display:flex;align-items:center;gap:5px;padding:7px 5px;min-width:0;box-sizing:border-box;border:1px solid var(--ec-174c3f);border-radius:11px;background:var(--ec-061914);overflow:hidden;}
-                  .ennie-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;max-width:100%;text-align:left;}
-                  .ennie-copy strong{font-size:clamp(9px,.77vw,12px);line-height:1.2;overflow-wrap:anywhere;word-break:normal;white-space:normal;}
-                  .ennie-copy small{font-size:10px;line-height:1.2;white-space:normal;}
-                  .ennie-center{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;min-width:0;align-items:stretch;}
-                  .ennie-car{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;}
-                  .ennie-car img{display:block;width:100%;height:100%;max-height:245px;object-fit:contain;}
-                  .ennie-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px;}
-                  .ennie-foot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:5px 2px;box-sizing:border-box;background:var(--ec-061914);border:1px solid var(--ec-174c3f);border-radius:11px;text-align:center;min-width:0;}
-                  .ennie-foot strong{font-size:11px;line-height:1.15;overflow-wrap:anywhere;}
-                  .ennie-foot small{font-size:10px;line-height:1.15;}
-                  @media(max-width:600px){.ennie-main{grid-template-columns:minmax(0,1fr) minmax(70px,.9fr) minmax(0,1fr);gap:4px}.ennie-item{padding:5px 3px;gap:3px;flex-direction:column;justify-content:center;text-align:center}.ennie-copy{align-items:center;text-align:center}.ennie-copy strong{font-size:10px}.ennie-copy small{font-size:9px}.ennie-foot strong{font-size:10px}}
-
-                  .ennie-car-image{position:relative;display:inline-block;max-width:100%;max-height:245px;line-height:0;}
-                  .ennie-car-image img{display:block;width:auto;height:auto;max-width:100%;max-height:245px;object-fit:contain;}
-                  .ennie-roof-lock{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;}
-
-
-                  /* De grid vult de beschikbare kaartbreedte; daardoor gelijke marges links/rechts. */
-                  .ennie-panel {width:100% !important;max-width:none !important;margin:0 !important;transform:none !important;}
-                  .ennie-main {width:100%;grid-template-columns:minmax(0,1fr) minmax(75px,.95fr) minmax(0,1fr);}
-                  @media(max-width:600px){.ennie-main{grid-template-columns:minmax(0,1fr) minmax(70px,.9fr) minmax(0,1fr);}}
-
-                  /* v148: centreren op de breedte van de daadwerkelijke kaart, niet de viewport. */
-                  @media (min-width: 601px) {
-                    .ennie-panel {
-                      display: grid !important;
-                      grid-template-columns: minmax(0, 1fr) !important;
-                      justify-items: center !important;
-                      width: 100% !important;
-                      min-width: 0 !important;
-                      box-sizing: border-box !important;
-                    }
-                    .ennie-main {
-                      width: min(100%, 420px) !important;
-                      max-width: 100% !important;
-                      margin: 0 auto !important;
-                      position: static !important;
-                      left: auto !important;
-                      transform: none !important;
-                      box-sizing: border-box !important;
-                    }
-                  }
-                triggers_update:
-                - binary_sensor.skoda_enyaq_deur_linksvoor
-                - binary_sensor.skoda_enyaq_deur_linksachter
-                - binary_sensor.skoda_enyaq_deur_rechtsvoor
-                - binary_sensor.skoda_enyaq_deur_rechtsachter
-                - binary_sensor.skoda_enyaq_raam_linksvoor
-                - binary_sensor.skoda_enyaq_raam_linksachter
-                - binary_sensor.skoda_enyaq_raam_rechtsvoor
-                - binary_sensor.skoda_enyaq_raam_rechtsachter
-                - binary_sensor.skoda_enyaq_voertuigvergrendeling
-                - binary_sensor.skoda_enyaq_kofferbak
-                - binary_sensor.skoda_enyaq_motorkap
+                  .ennie-list{display:flex;flex-direction:column;width:100%;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;}
+                  .ennie-row{display:grid;grid-template-columns:22px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:40px;padding:0 4px;border-bottom:1px solid var(--ec-174c3f);}
+                  .ennie-row:last-child{border-bottom:0;}
+                  .ennie-label{font-size:13px;min-width:0;}
+                  .ennie-val{font-size:12px;font-weight:600;text-align:right;white-space:nowrap;}
+                triggers_update: &id001
+                - binary_sensor.oprit_enyaq_deuren
+                - binary_sensor.oprit_enyaq_ramen
+                - binary_sensor.oprit_enyaq_kofferbak
+                - binary_sensor.oprit_enyaq_motorkap
+                - binary_sensor.oprit_enyaq_slot
+                - binary_sensor.oprit_enyaq_lichten
                 grid_options:
                   columns: 12
             - type: vertical-stack
@@ -1801,19 +1739,12 @@ views:
                 tap_action:
                   action: navigate
                   navigation_path: '[[[ return window.location.pathname.replace(/\/[^/]*\/?$/, "/ennie-locatie"); ]]]'
-                triggers_update:
-                - binary_sensor.skoda_enyaq_verbonden
+                triggers_update: &id002
                 - binary_sensor.ennie_skoda_gegevens_actueel
-                - binary_sensor.skoda_enyaq_laadkabel
-                - binary_sensor.skoda_enyaq_laadkabelvergrendeling
-                - sensor.skoda_enyaq_kilometerstand
-                - sensor.skoda_enyaq_tellerstand
-                - sensor.skoda_enyaq_odometer
-                - sensor.skoda_enyaq_mileage
-                - sensor.skoda_enyaq_buitentemperatuur
-                - sensor.skoda_enyaq_volgend_onderhoud
-                - sensor.skoda_enyaq_software_versie
-                - device_tracker.skoda_enyaq_skoda_enyaq
+                - sensor.ennie_skoda_laatst_bijgewerkt
+                - sensor.oprit_enyaq_mileage
+                - binary_sensor.oprit_enyaq_oplaadkabel
+                - device_tracker.oprit_enyaq
                 custom_fields:
                   content: |-
                     [[[
@@ -1826,34 +1757,21 @@ views:
                         const isOn = s === 'on';
                         return {text:isOn ? onText : offText,color:(isOn === onGood) ? good : bad};
                       };
-                      const simple = (id, goodOn=true) => binary(id,'Ja','Nee',goodOn);
-                      const rows = [
-                        ['mdi:wifi','Verbonden',binary('binary_sensor.skoda_enyaq_verbonden','Verbonden','Niet verbonden',true)],
-                        ['mdi:check-decagram','Gegevens actueel',simple('binary_sensor.ennie_skoda_gegevens_actueel')],
-                        ['mdi:ev-plug-type2','Laadkabel',binary('binary_sensor.skoda_enyaq_laadkabel','Aangesloten','Losgekoppeld',true)],
-                        ['mdi:lock','Kabelvergrendeling',binary('binary_sensor.skoda_enyaq_laadkabelvergrendeling','Vergrendeld','Ontgrendeld',true)]
-                      ];
-                      const odoIds = ['sensor.skoda_enyaq_kilometerstand','sensor.skoda_enyaq_tellerstand','sensor.skoda_enyaq_odometer','sensor.skoda_enyaq_mileage'];
-                      const odoId = odoIds.find(id => states[id] && !['unknown','unavailable'].includes(get(id)));
-                      const odoValue = odoId ? Number(get(odoId)) : NaN;
-                      const odoText = Number.isFinite(odoValue) ? new Intl.NumberFormat('nl-NL',{maximumFractionDigits:0}).format(odoValue) + ' km' : 'Onbekend';
-                      rows.splice(2,0,['mdi:counter','Kilometerstand',{text:odoText,color:Number.isFinite(odoValue)?good:neutral}]);
-                      const numeric = (id, unit, decimals=0) => {
-                        const value = Number(get(id));
-                        const valid = !['unknown','unavailable','none',''].includes(String(get(id)).toLowerCase()) && Number.isFinite(value);
-                        return {text:valid ? new Intl.NumberFormat('nl-NL',{minimumFractionDigits:decimals,maximumFractionDigits:decimals}).format(value)+' '+unit : 'Onbekend',color:valid?good:neutral};
-                      };
-                      const sw = get('sensor.skoda_enyaq_software_versie');
-                      const swValid = !['unknown','unavailable','none',''].includes(String(sw).toLowerCase());
-                      rows.splice(3,0,
-                        ['mdi:thermometer','Buitentemperatuur',numeric('sensor.skoda_enyaq_buitentemperatuur','°C',1)],
-                        ['mdi:wrench-clock','Volgend onderhoud',numeric('sensor.skoda_enyaq_volgend_onderhoud','dagen')],
-                        ['mdi:cellphone-information','Softwareversie',{text:swValid?sw:'Onbekend',color:swValid?good:neutral}]
-                      );
-                      const loc = states['device_tracker.skoda_enyaq_skoda_enyaq'];
+                      const t = Date.parse(get('sensor.ennie_skoda_laatst_bijgewerkt'));
+                      const updText = Number.isFinite(t) ? new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(t)) : 'Onbekend';
+                      const odoRaw = get('sensor.oprit_enyaq_mileage');
+                      const odo = ['unknown','unavailable','none',''].includes(String(odoRaw).toLowerCase()) ? NaN : Number(odoRaw);
+                      const odoText = Number.isFinite(odo) ? new Intl.NumberFormat('nl-NL',{maximumFractionDigits:0}).format(odo) + ' km' : 'Onbekend';
+                      const loc = states['device_tracker.oprit_enyaq'];
                       const locKnown = loc && !['unknown','unavailable'].includes(loc.state);
-                      const locText = locKnown ? (loc.attributes?.friendly_name && loc.state === 'home' ? 'Thuis' : loc.state === 'home' ? 'Thuis' : loc.state === 'not_home' ? 'Onderweg' : loc.state) : 'Onbekend';
-                      rows.push(['mdi:map-marker','Locatie Ennie',{text:locText,color:locKnown?good:neutral}]);
+                      const locText = locKnown ? (loc.state === 'home' ? 'Thuis' : loc.state === 'not_home' ? 'Onderweg' : loc.state) : 'Onbekend';
+                      const rows = [
+                        ['mdi:check-decagram','Gegevens actueel',binary('binary_sensor.ennie_skoda_gegevens_actueel','Ja','Nee',true)],
+                        ['mdi:update','Laatst bijgewerkt',{text:updText,color:Number.isFinite(t)?good:neutral}],
+                        ['mdi:counter','Kilometerstand',{text:odoText,color:Number.isFinite(odo)?good:neutral}],
+                        ['mdi:ev-plug-type2','Laadkabel',binary('binary_sensor.oprit_enyaq_oplaadkabel','Aangesloten','Losgekoppeld',true)],
+                        ['mdi:map-marker','Locatie Ennie',{text:locText,color:locKnown?good:neutral}]
+                      ];
                       const rowsHtml = rows.map(([icon,label,s]) => `<div style="display:grid;width:100%;grid-template-columns:20px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:37px;">
                         <ha-icon icon="${icon}" style="--mdc-icon-size:19px;color:${s.color}"></ha-icon>
                         <span style="font-size:13px;color:var(--ec-eafff2);text-align:left;min-width:0;">${clean(label)}</span>
@@ -2592,7 +2510,8 @@ views:
                         const extern=!laden && hass.states['sensor.ennie_laadlocatie']?.state==='extern';
                         const actief=laden||extern;
                         const raw=entity?.state;
-                        const n=Number(raw);
+                        const ts=Date.parse(raw);
+                        const n=Number.isFinite(Number(raw))?Number(raw):(Number.isFinite(ts)?Math.max(0,(ts-Date.now())/60000):NaN);
                         const valid=raw!==undefined && raw!==null && !['unknown','unavailable','none',''].includes(String(raw).toLowerCase()) && Number.isFinite(n);
                         const value=!actief ? 'Niet aan het laden' : valid ? `${n.toLocaleString('nl-NL',{maximumFractionDigits:1})} km/u${extern?' · extern':''}` : (extern?'Laadt extern':'Onbekend');
                         const color=extern?'var(--ec-559bd5)':!laden?'var(--ec-559bd5)':!valid?'var(--ec-a6c5b9)':n>0?'var(--ec-50df90)':'var(--ec-559bd5)';
@@ -2600,7 +2519,7 @@ views:
                         ]]]
                     extra_styles: 'ha-card {background:linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))!important;border:1px solid var(--ec-174c3f)!important;border-radius:17px!important;box-shadow:0 3px 14px #0004!important;color:var(--ec-eafff2)!important;} #container {width:100%!important;height:112px!important;min-height:112px!important;display:grid!important;grid-template-areas:"content"!important;grid-template-rows:112px!important;align-items:center!important;justify-items:center!important;} #custom_fields {grid-area:content!important;width:100%!important;height:112px!important;display:flex!important;align-items:center!important;justify-content:center!important;} ha-card {height:112px!important;min-height:112px!important;max-height:112px!important;box-sizing:border-box!important;}'
                   - type: custom:button-card
-                    entity: sensor.skoda_enyaq_laadtijd_resterend
+                    entity: sensor.oprit_enyaq_time_to_full_charge
                     show_icon: false
                     show_name: false
                     show_label: false
@@ -2608,13 +2527,13 @@ views:
                     tap_action:
                       action: more-info
                     triggers_update:
-                    - sensor.skoda_enyaq_laadtijd_resterend
+                    - sensor.oprit_enyaq_time_to_full_charge
                     - sensor.oprit_zaptec_go2_opladermodus
                     - switch.oprit_zaptec_go2_opladen
                     - sensor.ennie_laadlocatie
-                    - sensor.skoda_enyaq_laadlimiet_in_procenten
+                    - number.oprit_enyaq_laadlimiet
                     - input_number.ennie_max_laadpercentage
-                    - sensor.skoda_enyaq_accupercentage
+                    - sensor.oprit_enyaq_battery_state_of_charge
                     styles:
                       card:
                       - 'height: 112px'
@@ -2666,12 +2585,13 @@ views:
                         const missing=raw===undefined || raw===null || ['unknown','unavailable','none',''].includes(String(raw).toLowerCase());
                         let value='Onbekend';
                         if (!missing) {
-                          const n=Number(raw);
+                          const ts=Date.parse(raw);
+                        const n=Number.isFinite(Number(raw))?Number(raw):(Number.isFinite(ts)?Math.max(0,(ts-Date.now())/60000):NaN);
                           if (Number.isFinite(n) && n>=0) {
                             let minutes=unit==='h' || unit==='uur' || unit==='hours' ? Math.round(n*60) : unit==='s' || unit==='sec' || unit==='seconds' ? Math.round(n/60) : Math.round(n);
-                            const lim=Number(hass.states['sensor.skoda_enyaq_laadlimiet_in_procenten']?.state);
+                            const lim=Number(hass.states['number.oprit_enyaq_laadlimiet']?.state);
                             const maxP=Number(hass.states['input_number.ennie_max_laadpercentage']?.state);
-                            const soc=Number(hass.states['sensor.skoda_enyaq_accupercentage']?.state);
+                            const soc=Number(hass.states['sensor.oprit_enyaq_battery_state_of_charge']?.state);
                             let tot='';
                             if (Number.isFinite(lim) && Number.isFinite(maxP) && Number.isFinite(soc) && maxP>0 && maxP<lim && soc<lim) {
                               minutes = soc>=maxP ? 0 : Math.round(minutes*(maxP-soc)/(lim-soc));
@@ -3186,7 +3106,7 @@ views:
                 custom_fields:
                   action: <span style="display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:29px;padding:0 8px;box-sizing:border-box;border:1px solid var(--ec-43bf80);border-radius:15px;background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:11px;font-weight:600">Activeer</span>
               - type: custom:button-card
-                entity: climate.skoda_enyaq_luchtbehandeling
+                entity: climate.oprit_enyaq_airco
                 show_name: true
                 show_icon: true
                 show_state: false
@@ -3198,7 +3118,7 @@ views:
                   action: call-service
                   service: climate.set_hvac_mode
                   service_data:
-                    entity_id: climate.skoda_enyaq_luchtbehandeling
+                    entity_id: climate.oprit_enyaq_airco
                     hvac_mode: '[[[ return entity.state === ''off'' ? ''heat_cool'' : ''off''; ]]]'
                 styles:
                   card:
@@ -3244,7 +3164,7 @@ views:
                 custom_fields:
                   toggle: '[[[ const on = entity?.state === ''heat_cool''; const valid = [''heat_cool'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
                 triggers_update:
-                - climate.skoda_enyaq_luchtbehandeling
+                - climate.oprit_enyaq_airco
                 state:
                 - value: unavailable
                   styles:
@@ -3434,39 +3354,21 @@ views:
                 panel: |-
                   [[[
                   const st = id => states[id]?.state ?? 'unavailable';
-                  const tone = id => st(id)==='off' ? 'var(--ec-48df96)' : st(id)==='on' ? 'var(--ec-ff646c)' : 'var(--ec-91a19e)';
-                  const word = id => st(id)==='off' ? 'Gesloten' : st(id)==='on' ? 'Open' : 'Onbekend';
-                  const item = (title,id,kind) => `<div class="ennie-item">
-                    <ha-icon icon="${kind==='window'?'mdi:window-closed':'mdi:car-door'}" style="color:${tone(id)};--mdc-icon-size:19px;flex-shrink:0"></ha-icon>
-                    <div class="ennie-copy"><strong>${title}</strong><small style="color:${tone(id)}">${word(id)}</small></div>
-                  </div>`;
-                  const footer = (title,id,kind,icon) => {
-                   const s=st(id), good=s==='off', known=s==='on'||good;
-                   const label=!known?'Onbekend':kind==='lock'?(good?'Vergrendeld':'Ontgrendeld'):(good?'Gesloten':'Open');
-                   return `<div class="ennie-foot"><ha-icon icon="${icon}" style="color:${known?(good?'var(--ec-48df96)':'var(--ec-ff646c)'):'var(--ec-91a19e)'};--mdc-icon-size:23px"></ha-icon><strong>${title}</strong><small style="color:${known?(good?'var(--ec-48df96)':'var(--ec-ff646c)'):'var(--ec-91a19e)'}">${label}</small></div>`;
-                  };
-                  return `<div class="ennie-panel">
-                    <div class="ennie-main">
-                      <div class="ennie-stack">
-                        ${item('Deur linksvoor','binary_sensor.skoda_enyaq_deur_linksvoor','door')}
-                        ${item('Raam linksvoor','binary_sensor.skoda_enyaq_raam_linksvoor','window')}
-                        ${item('Deur linksachter','binary_sensor.skoda_enyaq_deur_linksachter','door')}
-                        ${item('Raam linksachter','binary_sensor.skoda_enyaq_raam_linksachter','window')}
-                      </div>
-                      <div class="ennie-center">
-                        ${footer('Motorkap','binary_sensor.skoda_enyaq_motorkap','hood','mdi:car-wrench')}
-                        <div class="ennie-car"><div class="ennie-car-image"><img src="/local/ennie/ennie-bovenaanzicht.webp?v=2"
-                  alt="Ennie bovenaanzicht"><div class="ennie-roof-lock" title="${st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='off'?'Vergrendeld':st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='on'?'Ontgrendeld':'Vergrendelstatus onbekend'}"><ha-icon icon="${st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='off'?'mdi:lock':st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='on'?'mdi:lock-open-variant':'mdi:lock-question'}" style="--mdc-icon-size:27px;color:${st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='off'?'var(--ec-48df96)':st('binary_sensor.skoda_enyaq_voertuigvergrendeling')==='on'?'var(--ec-ffd54f)':'var(--ec-91a19e)'};filter:drop-shadow(0 1px 3px var(--ec-001c14))"></ha-icon></div></div></div>
-                        ${footer('Kofferbak','binary_sensor.skoda_enyaq_kofferbak','trunk','mdi:car-back')}
-                      </div>
-                      <div class="ennie-stack">
-                        ${item('Deur rechtsvoor','binary_sensor.skoda_enyaq_deur_rechtsvoor','door')}
-                        ${item('Raam rechtsvoor','binary_sensor.skoda_enyaq_raam_rechtsvoor','window')}
-                        ${item('Deur rechtsachter','binary_sensor.skoda_enyaq_deur_rechtsachter','door')}
-                        ${item('Raam rechtsachter','binary_sensor.skoda_enyaq_raam_rechtsachter','window')}
-                      </div>
-                    </div>
-                  </div>`;
+                  const rows = [
+                    ['mdi:car-door','Deuren','binary_sensor.oprit_enyaq_deuren','Open','Dicht'],
+                    ['mdi:window-closed-variant','Ramen','binary_sensor.oprit_enyaq_ramen','Open','Dicht'],
+                    ['mdi:car-back','Kofferbak','binary_sensor.oprit_enyaq_kofferbak','Open','Dicht'],
+                    ['mdi:car-wrench','Motorkap','binary_sensor.oprit_enyaq_motorkap','Open','Dicht'],
+                    ['mdi:car-key','Slot','binary_sensor.oprit_enyaq_slot','Ontgrendeld','Vergrendeld'],
+                    ['mdi:car-light-dimmed','Lichten','binary_sensor.oprit_enyaq_lichten','Aan','Uit']
+                  ];
+                  const html = rows.map(([icon,label,id,onT,offT]) => {
+                    const s = st(id), known = s==='on' || s==='off';
+                    const color = !known ? 'var(--ec-91a19e)' : s==='on' ? 'var(--ec-ff646c)' : 'var(--ec-48df96)';
+                    const text = !known ? 'Onbekend' : s==='on' ? onT : offT;
+                    return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:20px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
+                  }).join('');
+                  return `<div class="ennie-list">${html}</div>`;
                   ]]]
               styles:
                 card:
@@ -3490,42 +3392,12 @@ views:
                   - 'box-sizing: border-box'
               extra_styles: |2
 
-                .ennie-panel{width:100%;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;}
-                .ennie-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,.95fr) minmax(0,1fr);align-items:stretch;gap:6px;min-width:0;}
-                .ennie-stack{display:grid;grid-template-rows:repeat(4,minmax(57px,1fr));gap:7px;min-width:0;}
-                .ennie-item{display:flex;align-items:center;gap:5px;padding:7px 5px;min-width:0;box-sizing:border-box;border:1px solid var(--ec-174c3f);border-radius:11px;background:var(--ec-061914);overflow:hidden;}
-                .ennie-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;max-width:100%;text-align:left;}
-                .ennie-copy strong{font-size:clamp(9px,.77vw,12px);line-height:1.2;overflow-wrap:anywhere;word-break:normal;white-space:normal;}
-                .ennie-copy small{font-size:10px;line-height:1.2;white-space:normal;}
-                .ennie-center{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;min-width:0;align-items:stretch;}
-                .ennie-car{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;}
-                .ennie-car img{display:block;width:100%;height:100%;max-height:245px;object-fit:contain;}
-                .ennie-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px;}
-                .ennie-foot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:5px 2px;box-sizing:border-box;background:var(--ec-061914);border:1px solid var(--ec-174c3f);border-radius:11px;text-align:center;min-width:0;}
-                .ennie-foot strong{font-size:11px;line-height:1.15;overflow-wrap:anywhere;}
-                .ennie-foot small{font-size:10px;line-height:1.15;}
-                @media(max-width:600px){.ennie-main{grid-template-columns:minmax(0,1fr) minmax(70px,.9fr) minmax(0,1fr);gap:4px}.ennie-item{padding:5px 3px;gap:3px;flex-direction:column;justify-content:center;text-align:center}.ennie-copy{align-items:center;text-align:center}.ennie-copy strong{font-size:10px}.ennie-copy small{font-size:9px}.ennie-foot strong{font-size:10px}}
-
-                .ennie-car-image{position:relative;display:inline-block;max-width:100%;max-height:245px;line-height:0;}
-                .ennie-car-image img{display:block;width:auto;height:auto;max-width:100%;max-height:245px;object-fit:contain;}
-                .ennie-roof-lock{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;}
-
-                /* De grid vult de beschikbare kaartbreedte; daardoor gelijke marges links/rechts. */
-                .ennie-panel {width:100% !important;max-width:none !important;margin:0 !important;transform:none !important;}
-                .ennie-main {width:100%;grid-template-columns:minmax(0,1fr) minmax(75px,.95fr) minmax(0,1fr);}
-                @media(max-width:600px){.ennie-main{grid-template-columns:minmax(0,1fr) minmax(70px,.9fr) minmax(0,1fr);}}
-              triggers_update:
-              - binary_sensor.skoda_enyaq_deur_linksvoor
-              - binary_sensor.skoda_enyaq_deur_linksachter
-              - binary_sensor.skoda_enyaq_deur_rechtsvoor
-              - binary_sensor.skoda_enyaq_deur_rechtsachter
-              - binary_sensor.skoda_enyaq_raam_linksvoor
-              - binary_sensor.skoda_enyaq_raam_linksachter
-              - binary_sensor.skoda_enyaq_raam_rechtsvoor
-              - binary_sensor.skoda_enyaq_raam_rechtsachter
-              - binary_sensor.skoda_enyaq_voertuigvergrendeling
-              - binary_sensor.skoda_enyaq_kofferbak
-              - binary_sensor.skoda_enyaq_motorkap
+                .ennie-list{display:flex;flex-direction:column;width:100%;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;}
+                .ennie-row{display:grid;grid-template-columns:22px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:40px;padding:0 4px;border-bottom:1px solid var(--ec-174c3f);}
+                .ennie-row:last-child{border-bottom:0;}
+                .ennie-label{font-size:13px;min-width:0;}
+                .ennie-val{font-size:12px;font-weight:600;text-align:right;white-space:nowrap;}
+              triggers_update: *id001
               grid_options:
                 columns: 12
             card_mod:
@@ -3585,19 +3457,7 @@ views:
                 tap_action:
                   action: navigate
                   navigation_path: '[[[ return window.location.pathname.replace(/\/[^/]*\/?$/, "/ennie-locatie"); ]]]'
-                triggers_update:
-                - binary_sensor.skoda_enyaq_verbonden
-                - binary_sensor.ennie_skoda_gegevens_actueel
-                - binary_sensor.skoda_enyaq_laadkabel
-                - binary_sensor.skoda_enyaq_laadkabelvergrendeling
-                - sensor.skoda_enyaq_kilometerstand
-                - sensor.skoda_enyaq_tellerstand
-                - sensor.skoda_enyaq_odometer
-                - sensor.skoda_enyaq_mileage
-                - sensor.skoda_enyaq_buitentemperatuur
-                - sensor.skoda_enyaq_volgend_onderhoud
-                - sensor.skoda_enyaq_software_versie
-                - device_tracker.skoda_enyaq_skoda_enyaq
+                triggers_update: *id002
                 custom_fields:
                   content: |-
                     [[[
@@ -3610,34 +3470,21 @@ views:
                         const isOn = s === 'on';
                         return {text:isOn ? onText : offText,color:(isOn === onGood) ? good : bad};
                       };
-                      const simple = (id, goodOn=true) => binary(id,'Ja','Nee',goodOn);
-                      const rows = [
-                        ['mdi:wifi','Verbonden',binary('binary_sensor.skoda_enyaq_verbonden','Verbonden','Niet verbonden',true)],
-                        ['mdi:check-decagram','Gegevens actueel',simple('binary_sensor.ennie_skoda_gegevens_actueel')],
-                        ['mdi:ev-plug-type2','Laadkabel',binary('binary_sensor.skoda_enyaq_laadkabel','Aangesloten','Losgekoppeld',true)],
-                        ['mdi:lock','Kabelvergrendeling',binary('binary_sensor.skoda_enyaq_laadkabelvergrendeling','Vergrendeld','Ontgrendeld',true)]
-                      ];
-                      const odoIds = ['sensor.skoda_enyaq_kilometerstand','sensor.skoda_enyaq_tellerstand','sensor.skoda_enyaq_odometer','sensor.skoda_enyaq_mileage'];
-                      const odoId = odoIds.find(id => states[id] && !['unknown','unavailable'].includes(get(id)));
-                      const odoValue = odoId ? Number(get(odoId)) : NaN;
-                      const odoText = Number.isFinite(odoValue) ? new Intl.NumberFormat('nl-NL',{maximumFractionDigits:0}).format(odoValue) + ' km' : 'Onbekend';
-                      rows.splice(2,0,['mdi:counter','Kilometerstand',{text:odoText,color:Number.isFinite(odoValue)?good:neutral}]);
-                      const numeric = (id, unit, decimals=0) => {
-                        const value = Number(get(id));
-                        const valid = !['unknown','unavailable','none',''].includes(String(get(id)).toLowerCase()) && Number.isFinite(value);
-                        return {text:valid ? new Intl.NumberFormat('nl-NL',{minimumFractionDigits:decimals,maximumFractionDigits:decimals}).format(value)+' '+unit : 'Onbekend',color:valid?good:neutral};
-                      };
-                      const sw = get('sensor.skoda_enyaq_software_versie');
-                      const swValid = !['unknown','unavailable','none',''].includes(String(sw).toLowerCase());
-                      rows.splice(3,0,
-                        ['mdi:thermometer','Buitentemperatuur',numeric('sensor.skoda_enyaq_buitentemperatuur','°C',1)],
-                        ['mdi:wrench-clock','Volgend onderhoud',numeric('sensor.skoda_enyaq_volgend_onderhoud','dagen')],
-                        ['mdi:cellphone-information','Softwareversie',{text:swValid?sw:'Onbekend',color:swValid?good:neutral}]
-                      );
-                      const loc = states['device_tracker.skoda_enyaq_skoda_enyaq'];
+                      const t = Date.parse(get('sensor.ennie_skoda_laatst_bijgewerkt'));
+                      const updText = Number.isFinite(t) ? new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(t)) : 'Onbekend';
+                      const odoRaw = get('sensor.oprit_enyaq_mileage');
+                      const odo = ['unknown','unavailable','none',''].includes(String(odoRaw).toLowerCase()) ? NaN : Number(odoRaw);
+                      const odoText = Number.isFinite(odo) ? new Intl.NumberFormat('nl-NL',{maximumFractionDigits:0}).format(odo) + ' km' : 'Onbekend';
+                      const loc = states['device_tracker.oprit_enyaq'];
                       const locKnown = loc && !['unknown','unavailable'].includes(loc.state);
-                      const locText = locKnown ? (loc.attributes?.friendly_name && loc.state === 'home' ? 'Thuis' : loc.state === 'home' ? 'Thuis' : loc.state === 'not_home' ? 'Onderweg' : loc.state) : 'Onbekend';
-                      rows.push(['mdi:map-marker','Locatie Ennie',{text:locText,color:locKnown?good:neutral}]);
+                      const locText = locKnown ? (loc.state === 'home' ? 'Thuis' : loc.state === 'not_home' ? 'Onderweg' : loc.state) : 'Onbekend';
+                      const rows = [
+                        ['mdi:check-decagram','Gegevens actueel',binary('binary_sensor.ennie_skoda_gegevens_actueel','Ja','Nee',true)],
+                        ['mdi:update','Laatst bijgewerkt',{text:updText,color:Number.isFinite(t)?good:neutral}],
+                        ['mdi:counter','Kilometerstand',{text:odoText,color:Number.isFinite(odo)?good:neutral}],
+                        ['mdi:ev-plug-type2','Laadkabel',binary('binary_sensor.oprit_enyaq_oplaadkabel','Aangesloten','Losgekoppeld',true)],
+                        ['mdi:map-marker','Locatie Ennie',{text:locText,color:locKnown?good:neutral}]
+                      ];
                       const rowsHtml = rows.map(([icon,label,s]) => `<div style="display:grid;width:100%;grid-template-columns:20px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:37px;">
                         <ha-icon icon="${icon}" style="--mdc-icon-size:19px;color:${s.color}"></ha-icon>
                         <span style="font-size:13px;color:var(--ec-eafff2);text-align:left;min-width:0;">${clean(label)}</span>
@@ -9020,7 +8867,7 @@ views:
   - type: map
     title: Locatie
     entities:
-    - device_tracker.skoda_enyaq_skoda_enyaq
+    - device_tracker.oprit_enyaq
     theme_mode: auto
     visibility:
     - condition: user
