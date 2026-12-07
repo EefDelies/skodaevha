@@ -8,6 +8,8 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-07
+
 ### Changed
 
 - README updated for the move to the official Škoda integration: requirements (Home Assistant 2026.12, official integration for the packages, MySkoda optional), which parts still use MySkoda (most dashboard tiles, wake-up, odometer in the yearly overview), the entity table and the Zaptec button entities.
@@ -81,7 +83,8 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 ### Added
 - First public release: Ennie dashboard, smart-charging and manual-charging packages, Nord Pool chart prices, ERE certificates and the `ennie_laadkosten` custom component with PDF expense claims.
 
-[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/EefDelies/skodaevha/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/EefDelies/skodaevha/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/EefDelies/skodaevha/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/EefDelies/skodaevha/compare/v2.1.0...v2.2.0
