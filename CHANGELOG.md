@@ -22,6 +22,7 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ### Removed
 
+- The "Bediening" (controls) section of the dashboard: lock/unlock, flashing lights, horn and the two climate timers only worked through MySkoda. The climate control tile, which uses the official integration, has moved to the "Deuren, ramen en carrosserie" section.
 - `Ennie - Automatisch wakker maken` (`ennie_automatisch_wakker_maken`): waking the car was only possible through MySkoda, which no longer works.
 
 ### Fixed

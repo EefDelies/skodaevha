@@ -1209,406 +1209,6 @@ views:
             card_mod:
               style: |
                 #root { grid-template-columns: minmax(0, 1fr) !important; width: 100% !important; }
-          - type: heading
-            heading: Bediening
-            heading_style: title
-            icon: mdi:car-cog
-            card_mod:
-              style: |
-                :host {
-                  display: block;
-                  background: linear-gradient(110deg, var(--ec-103c2c) 0%, var(--ec-17513b) 100%) !important;
-                  border: 1px solid var(--ec-276b4c) !important;
-                  border-radius: 12px !important;
-                  padding: 8px 14px !important;
-                  box-sizing: border-box !important;
-                  margin-top: 4px !important;
-                  margin-bottom: 8px !important;
-                }
-                :host, :host * {
-                  --primary-text-color: var(--ec-eafff2);
-                }
-                ha-card {
-                  background: transparent !important;
-                  box-shadow: none !important;
-                }
-
-                :host { --mdc-icon-size: 24px; --state-icon-color: var(--ec-32b878) !important; --paper-item-icon-color: var(--ec-32b878) !important; }
-                ha-icon, ha-svg-icon, .icon { color: var(--ec-32b878) !important; --mdc-icon-size: 24px; }
-          - type: grid
-            columns: 3
-            square: false
-            cards:
-            - type: custom:button-card
-              entity: lock.skoda_enyaq_deurvergrendeling
-              show_name: true
-              show_icon: true
-              show_state: false
-              show_label: true
-              name: Deurvergrendeling
-              icon: '[[[ return entity?.state === ''locked'' ? ''mdi:lock'' : entity?.state === ''unlocked'' ? ''mdi:lock-open-variant'' : ''mdi:lock-question''; ]]]'
-              label: '[[[ return entity?.state === ''locked'' ? ''Vergrendeld'' : entity?.state === ''unlocked'' ? ''Ontgrendeld'' : ''Status onbekend''; ]]]'
-              tap_action:
-                action: toggle
-                confirmation:
-                  text: Wil je de vergrendeling van Ennie wijzigen?
-              styles:
-                card:
-                - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                - border: 1px solid var(--ec-174c3f)
-                - border-radius: 17px
-                - padding: 10px 14px
-                - height: 62px
-                - box-shadow: '0 3px 14px #0004'
-                - box-sizing: border-box
-                - overflow: hidden
-                grid:
-                - grid-template-areas: '"i n toggle" "i l toggle"'
-                - grid-template-columns: 28px minmax(0,1fr) 42px
-                - grid-template-rows: 1fr 1fr
-                - column-gap: 12px
-                img_cell:
-                - width: 28px
-                - height: 28px
-                - justify-self: start
-                - align-self: center
-                icon:
-                - width: 21px
-                - height: 21px
-                - color: var(--ec-50df90)
-                name:
-                - justify-self: start
-                - align-self: end
-                - font-size: 13px
-                - font-weight: '600'
-                - color: var(--ec-eafff2)
-                - text-align: left
-                label:
-                - justify-self: start
-                - align-self: start
-                - font-size: 11px
-                - color: var(--ec-b9d5ca)
-                - text-align: left
-                custom_fields:
-                  toggle:
-                  - justify-self: end
-                  - align-self: center
-              triggers_update:
-              - lock.skoda_enyaq_deurvergrendeling
-              custom_fields:
-                toggle: |-
-                  [[[
-                   const locked=entity?.state==='locked';
-                   const valid=['locked','unlocked'].includes(entity?.state);
-                   return `<span style="display:inline-flex;width:42px;height:23px;padding:3px;box-sizing:border-box;border-radius:20px;align-items:center;justify-content:${locked?'flex-end':'flex-start'};background:${!valid?'var(--ec-58635f)':locked?'var(--ec-50df90)':'var(--ec-3c554b)'}"><span style="width:17px;height:17px;border-radius:50%;background:${locked?'var(--ec-063023)':'var(--ec-e3ede7)'}"></span></span>`;
-                  ]]]
-            - type: custom:button-card
-              entity: button.skoda_enyaq_knipper_alarm_lichten
-              show_name: true
-              show_icon: true
-              show_state: false
-              show_label: true
-              name: Alarmlichten
-              icon: mdi:car-light-high
-              label: Laat de alarmlichten knipperen
-              tap_action:
-                action: call-service
-                service: button.press
-                service_data:
-                  entity_id: button.skoda_enyaq_knipper_alarm_lichten
-              styles:
-                card:
-                - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                - border: 1px solid var(--ec-174c3f)
-                - border-radius: 17px
-                - padding: 10px 14px
-                - height: 62px
-                - box-shadow: '0 3px 14px #0004'
-                - box-sizing: border-box
-                - overflow: hidden
-                grid:
-                - grid-template-areas: '"i n action" "i l action"'
-                - grid-template-columns: 28px minmax(0,1fr) 72px
-                - grid-template-rows: 1fr 1fr
-                - column-gap: 12px
-                img_cell:
-                - width: 28px
-                - height: 28px
-                - justify-self: start
-                - align-self: center
-                icon:
-                - width: 21px
-                - height: 21px
-                - color: var(--ec-50df90)
-                name:
-                - justify-self: start
-                - align-self: end
-                - font-size: 13px
-                - font-weight: '600'
-                - color: var(--ec-eafff2)
-                - text-align: left
-                label:
-                - justify-self: start
-                - align-self: start
-                - font-size: 11px
-                - color: var(--ec-b9d5ca)
-                - text-align: left
-                custom_fields:
-                  action:
-                  - justify-self: end
-                  - align-self: center
-              custom_fields:
-                action: <span style="display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:29px;padding:0 8px;box-sizing:border-box;border:1px solid var(--ec-43bf80);border-radius:15px;background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:11px;font-weight:600">Activeer</span>
-            - type: custom:button-card
-              entity: button.skoda_enyaq_claxon_en_alarm_lichten
-              show_name: true
-              show_icon: true
-              show_state: false
-              show_label: true
-              name: Toeteren en knipperen
-              icon: mdi:bullhorn
-              label: Claxon en alarmlichten
-              tap_action:
-                action: call-service
-                service: button.press
-                service_data:
-                  entity_id: button.skoda_enyaq_claxon_en_alarm_lichten
-                confirmation:
-                  text: Ennie laten toeteren en knipperen?
-              styles:
-                card:
-                - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                - border: 1px solid var(--ec-174c3f)
-                - border-radius: 17px
-                - padding: 10px 14px
-                - height: 62px
-                - box-shadow: '0 3px 14px #0004'
-                - box-sizing: border-box
-                - overflow: hidden
-                grid:
-                - grid-template-areas: '"i n action" "i l action"'
-                - grid-template-columns: 28px minmax(0,1fr) 72px
-                - grid-template-rows: 1fr 1fr
-                - column-gap: 12px
-                img_cell:
-                - width: 28px
-                - height: 28px
-                - justify-self: start
-                - align-self: center
-                icon:
-                - width: 21px
-                - height: 21px
-                - color: var(--ec-50df90)
-                name:
-                - justify-self: start
-                - align-self: end
-                - font-size: 13px
-                - font-weight: '600'
-                - color: var(--ec-eafff2)
-                - text-align: left
-                label:
-                - justify-self: start
-                - align-self: start
-                - font-size: 11px
-                - color: var(--ec-b9d5ca)
-                - text-align: left
-                custom_fields:
-                  action:
-                  - justify-self: end
-                  - align-self: center
-              custom_fields:
-                action: <span style="display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:29px;padding:0 8px;box-sizing:border-box;border:1px solid var(--ec-43bf80);border-radius:15px;background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:11px;font-weight:600">Activeer</span>
-            - type: custom:button-card
-              entity: climate.oprit_enyaq_airco
-              show_name: true
-              show_icon: true
-              show_state: false
-              show_label: true
-              name: Klimaatregeling
-              icon: mdi:air-conditioner
-              label: '[[[ return entity?.state === ''heat_cool'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
-              tap_action:
-                action: call-service
-                service: climate.set_hvac_mode
-                service_data:
-                  entity_id: climate.oprit_enyaq_airco
-                  hvac_mode: '[[[ return entity.state === ''off'' ? ''heat_cool'' : ''off''; ]]]'
-              styles:
-                card:
-                - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                - border: 1px solid var(--ec-174c3f)
-                - border-radius: 17px
-                - padding: 10px 14px
-                - height: 62px
-                - box-shadow: '0 3px 14px #0004'
-                - box-sizing: border-box
-                - overflow: hidden
-                grid:
-                - grid-template-areas: '"i n toggle" "i l toggle"'
-                - grid-template-columns: 28px minmax(0,1fr) 48px
-                - grid-template-rows: 1fr 1fr
-                - column-gap: 12px
-                img_cell:
-                - width: 28px
-                - height: 28px
-                - justify-self: start
-                - align-self: center
-                icon:
-                - width: 21px
-                - height: 21px
-                - color: var(--ec-50df90)
-                name:
-                - justify-self: start
-                - align-self: end
-                - font-size: 13px
-                - font-weight: '600'
-                - color: var(--ec-eafff2)
-                - text-align: left
-                label:
-                - justify-self: start
-                - align-self: start
-                - font-size: 11px
-                - color: var(--ec-b9d5ca)
-                - text-align: left
-                custom_fields:
-                  toggle:
-                  - justify-self: end
-                  - align-self: center
-              custom_fields:
-                toggle: '[[[ const on = entity?.state === ''heat_cool''; const valid = [''heat_cool'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
-              triggers_update:
-              - climate.oprit_enyaq_airco
-              state:
-              - value: unavailable
-                styles:
-                  card:
-                  - 'opacity: 0.55'
-            - type: custom:button-card
-              entity: switch.skoda_enyaq_airconditioning_timer_1
-              show_name: true
-              show_icon: true
-              show_state: false
-              show_label: true
-              name: Klimaattimer 1
-              icon: mdi:calendar-clock
-              label: '[[[ return entity?.state === ''on'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
-              tap_action:
-                action: toggle
-              styles:
-                card:
-                - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                - border: 1px solid var(--ec-174c3f)
-                - border-radius: 17px
-                - padding: 10px 14px
-                - height: 62px
-                - box-shadow: '0 3px 14px #0004'
-                - box-sizing: border-box
-                - overflow: hidden
-                grid:
-                - grid-template-areas: '"i n toggle" "i l toggle"'
-                - grid-template-columns: 28px minmax(0,1fr) 48px
-                - grid-template-rows: 1fr 1fr
-                - column-gap: 12px
-                img_cell:
-                - width: 28px
-                - height: 28px
-                - justify-self: start
-                - align-self: center
-                icon:
-                - width: 21px
-                - height: 21px
-                - color: var(--ec-50df90)
-                name:
-                - justify-self: start
-                - align-self: end
-                - font-size: 13px
-                - font-weight: '600'
-                - color: var(--ec-eafff2)
-                - text-align: left
-                label:
-                - justify-self: start
-                - align-self: start
-                - font-size: 11px
-                - color: var(--ec-b9d5ca)
-                - text-align: left
-                custom_fields:
-                  toggle:
-                  - justify-self: end
-                  - align-self: center
-              custom_fields:
-                toggle: '[[[ const on = entity?.state === ''on''; const valid = [''on'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
-              triggers_update:
-              - switch.skoda_enyaq_airconditioning_timer_1
-            - type: custom:button-card
-              entity: switch.skoda_enyaq_airconditioning_timer_2
-              show_name: true
-              show_icon: true
-              show_state: false
-              show_label: true
-              name: Klimaattimer 2
-              icon: mdi:calendar-clock
-              label: '[[[ return entity?.state === ''on'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
-              tap_action:
-                action: toggle
-              styles:
-                card:
-                - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                - border: 1px solid var(--ec-174c3f)
-                - border-radius: 17px
-                - padding: 10px 14px
-                - height: 62px
-                - box-shadow: '0 3px 14px #0004'
-                - box-sizing: border-box
-                - overflow: hidden
-                grid:
-                - grid-template-areas: '"i n toggle" "i l toggle"'
-                - grid-template-columns: 28px minmax(0,1fr) 48px
-                - grid-template-rows: 1fr 1fr
-                - column-gap: 12px
-                img_cell:
-                - width: 28px
-                - height: 28px
-                - justify-self: start
-                - align-self: center
-                icon:
-                - width: 21px
-                - height: 21px
-                - color: var(--ec-50df90)
-                name:
-                - justify-self: start
-                - align-self: end
-                - font-size: 13px
-                - font-weight: '600'
-                - color: var(--ec-eafff2)
-                - text-align: left
-                label:
-                - justify-self: start
-                - align-self: start
-                - font-size: 11px
-                - color: var(--ec-b9d5ca)
-                - text-align: left
-                custom_fields:
-                  toggle:
-                  - justify-self: end
-                  - align-self: center
-              custom_fields:
-                toggle: '[[[ const on = entity?.state === ''on''; const valid = [''on'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
-              triggers_update:
-              - switch.skoda_enyaq_airconditioning_timer_2
-            card_mod:
-              style: |2-
-
-                @media (max-width: 1500px) and (min-width: 800px) {
-                  #root { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-                }
-                @media (max-width: 799px) {
-                  #root { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
-                }
-
-                @media (max-width: 600px) {
-                  #root { grid-template-columns: minmax(0, 1fr) !important; }
-                  :host #root { grid-template-columns: minmax(0, 1fr) !important; }
-                }
           - type: grid
             columns: 3
             square: false
@@ -1720,6 +1320,71 @@ views:
                 - binary_sensor.oprit_enyaq_lichten
                 grid_options:
                   columns: 12
+              - type: custom:button-card
+                entity: climate.oprit_enyaq_airco
+                show_name: true
+                show_icon: true
+                show_state: false
+                show_label: true
+                name: Klimaatregeling
+                icon: mdi:air-conditioner
+                label: '[[[ return entity?.state === ''heat_cool'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
+                tap_action:
+                  action: call-service
+                  service: climate.set_hvac_mode
+                  service_data:
+                    entity_id: climate.oprit_enyaq_airco
+                    hvac_mode: '[[[ return entity.state === ''off'' ? ''heat_cool'' : ''off''; ]]]'
+                styles:
+                  card:
+                  - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
+                  - border: 1px solid var(--ec-174c3f)
+                  - border-radius: 17px
+                  - padding: 10px 14px
+                  - height: 62px
+                  - box-shadow: '0 3px 14px #0004'
+                  - box-sizing: border-box
+                  - overflow: hidden
+                  grid:
+                  - grid-template-areas: '"i n toggle" "i l toggle"'
+                  - grid-template-columns: 28px minmax(0,1fr) 48px
+                  - grid-template-rows: 1fr 1fr
+                  - column-gap: 12px
+                  img_cell:
+                  - width: 28px
+                  - height: 28px
+                  - justify-self: start
+                  - align-self: center
+                  icon:
+                  - width: 21px
+                  - height: 21px
+                  - color: var(--ec-50df90)
+                  name:
+                  - justify-self: start
+                  - align-self: end
+                  - font-size: 13px
+                  - font-weight: '600'
+                  - color: var(--ec-eafff2)
+                  - text-align: left
+                  label:
+                  - justify-self: start
+                  - align-self: start
+                  - font-size: 11px
+                  - color: var(--ec-b9d5ca)
+                  - text-align: left
+                  custom_fields:
+                    toggle:
+                    - justify-self: end
+                    - align-self: center
+                custom_fields:
+                  toggle: '[[[ const on = entity?.state === ''heat_cool''; const valid = [''heat_cool'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
+                triggers_update:
+                - climate.oprit_enyaq_airco
+                state:
+                - value: unavailable
+                  styles:
+                    card:
+                    - 'opacity: 0.55'
             - type: vertical-stack
               cards:
               - type: heading
@@ -2907,429 +2572,6 @@ views:
             overlay-margin: 0px
             title-card:
               type: heading
-              heading: Bediening
-              heading_style: title
-              icon: mdi:car-cog
-              card_mod:
-                style: |
-                  :host {
-                    display: block;
-                    background: linear-gradient(110deg, var(--ec-103c2c) 0%, var(--ec-17513b) 100%) !important;
-                    border: 1px solid var(--ec-276b4c) !important;
-                    border-radius: 12px !important;
-                    padding: 8px 14px !important;
-                    box-sizing: border-box !important;
-                    margin-top: 4px !important;
-                    margin-bottom: 8px !important;
-                  }
-                  :host, :host * {
-                    --primary-text-color: var(--ec-eafff2);
-                  }
-                  ha-card {
-                    background: transparent !important;
-                    box-shadow: none !important;
-                  }
-
-                  :host { --mdc-icon-size: 24px; --state-icon-color: var(--ec-32b878) !important; --paper-item-icon-color: var(--ec-32b878) !important; }
-                  ha-icon, ha-svg-icon, .icon { color: var(--ec-32b878) !important; --mdc-icon-size: 24px; }
-
-                  /* v128: titel links uitlijnen, zonder flex-centrering van v127. */
-                  :host { display: block !important; width: 100% !important; max-width: 100% !important; min-height: 42px !important; margin: 0 !important; padding: 8px 14px !important; box-sizing: border-box !important; text-align: left !important; }
-                  ha-card { width: 100% !important; display: block !important; text-align: left !important; }
-            cards:
-            - type: grid
-              columns: 3
-              square: false
-              cards:
-              - type: custom:button-card
-                entity: lock.skoda_enyaq_deurvergrendeling
-                show_name: true
-                show_icon: true
-                show_state: false
-                show_label: true
-                name: Deurvergrendeling
-                icon: '[[[ return entity?.state === ''locked'' ? ''mdi:lock'' : entity?.state === ''unlocked'' ? ''mdi:lock-open-variant'' : ''mdi:lock-question''; ]]]'
-                label: '[[[ return entity?.state === ''locked'' ? ''Vergrendeld'' : entity?.state === ''unlocked'' ? ''Ontgrendeld'' : ''Status onbekend''; ]]]'
-                tap_action:
-                  action: toggle
-                  confirmation:
-                    text: Wil je de vergrendeling van Ennie wijzigen?
-                styles:
-                  card:
-                  - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                  - border: 1px solid var(--ec-174c3f)
-                  - border-radius: 17px
-                  - padding: 10px 14px
-                  - height: 62px
-                  - box-shadow: '0 3px 14px #0004'
-                  - box-sizing: border-box
-                  - overflow: hidden
-                  grid:
-                  - grid-template-areas: '"i n toggle" "i l toggle"'
-                  - grid-template-columns: 28px minmax(0,1fr) 42px
-                  - grid-template-rows: 1fr 1fr
-                  - column-gap: 12px
-                  img_cell:
-                  - width: 28px
-                  - height: 28px
-                  - justify-self: start
-                  - align-self: center
-                  icon:
-                  - width: 21px
-                  - height: 21px
-                  - color: var(--ec-50df90)
-                  name:
-                  - justify-self: start
-                  - align-self: end
-                  - font-size: 13px
-                  - font-weight: '600'
-                  - color: var(--ec-eafff2)
-                  - text-align: left
-                  label:
-                  - justify-self: start
-                  - align-self: start
-                  - font-size: 11px
-                  - color: var(--ec-b9d5ca)
-                  - text-align: left
-                  custom_fields:
-                    toggle:
-                    - justify-self: end
-                    - align-self: center
-                triggers_update:
-                - lock.skoda_enyaq_deurvergrendeling
-                custom_fields:
-                  toggle: |-
-                    [[[
-                     const locked=entity?.state==='locked';
-                     const valid=['locked','unlocked'].includes(entity?.state);
-                     return `<span style="display:inline-flex;width:42px;height:23px;padding:3px;box-sizing:border-box;border-radius:20px;align-items:center;justify-content:${locked?'flex-end':'flex-start'};background:${!valid?'var(--ec-58635f)':locked?'var(--ec-50df90)':'var(--ec-3c554b)'}"><span style="width:17px;height:17px;border-radius:50%;background:${locked?'var(--ec-063023)':'var(--ec-e3ede7)'}"></span></span>`;
-                    ]]]
-              - type: custom:button-card
-                entity: button.skoda_enyaq_knipper_alarm_lichten
-                show_name: true
-                show_icon: true
-                show_state: false
-                show_label: true
-                name: Alarmlichten
-                icon: mdi:car-light-high
-                label: Laat de alarmlichten knipperen
-                tap_action:
-                  action: call-service
-                  service: button.press
-                  service_data:
-                    entity_id: button.skoda_enyaq_knipper_alarm_lichten
-                styles:
-                  card:
-                  - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                  - border: 1px solid var(--ec-174c3f)
-                  - border-radius: 17px
-                  - padding: 10px 14px
-                  - height: 62px
-                  - box-shadow: '0 3px 14px #0004'
-                  - box-sizing: border-box
-                  - overflow: hidden
-                  grid:
-                  - grid-template-areas: '"i n action" "i l action"'
-                  - grid-template-columns: 28px minmax(0,1fr) 72px
-                  - grid-template-rows: 1fr 1fr
-                  - column-gap: 12px
-                  img_cell:
-                  - width: 28px
-                  - height: 28px
-                  - justify-self: start
-                  - align-self: center
-                  icon:
-                  - width: 21px
-                  - height: 21px
-                  - color: var(--ec-50df90)
-                  name:
-                  - justify-self: start
-                  - align-self: end
-                  - font-size: 13px
-                  - font-weight: '600'
-                  - color: var(--ec-eafff2)
-                  - text-align: left
-                  label:
-                  - justify-self: start
-                  - align-self: start
-                  - font-size: 11px
-                  - color: var(--ec-b9d5ca)
-                  - text-align: left
-                  custom_fields:
-                    action:
-                    - justify-self: end
-                    - align-self: center
-                custom_fields:
-                  action: <span style="display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:29px;padding:0 8px;box-sizing:border-box;border:1px solid var(--ec-43bf80);border-radius:15px;background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:11px;font-weight:600">Activeer</span>
-              - type: custom:button-card
-                entity: button.skoda_enyaq_claxon_en_alarm_lichten
-                show_name: true
-                show_icon: true
-                show_state: false
-                show_label: true
-                name: Toeteren en knipperen
-                icon: mdi:bullhorn
-                label: Claxon en alarmlichten
-                tap_action:
-                  action: call-service
-                  service: button.press
-                  service_data:
-                    entity_id: button.skoda_enyaq_claxon_en_alarm_lichten
-                  confirmation:
-                    text: Ennie laten toeteren en knipperen?
-                styles:
-                  card:
-                  - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                  - border: 1px solid var(--ec-174c3f)
-                  - border-radius: 17px
-                  - padding: 10px 14px
-                  - height: 62px
-                  - box-shadow: '0 3px 14px #0004'
-                  - box-sizing: border-box
-                  - overflow: hidden
-                  grid:
-                  - grid-template-areas: '"i n action" "i l action"'
-                  - grid-template-columns: 28px minmax(0,1fr) 72px
-                  - grid-template-rows: 1fr 1fr
-                  - column-gap: 12px
-                  img_cell:
-                  - width: 28px
-                  - height: 28px
-                  - justify-self: start
-                  - align-self: center
-                  icon:
-                  - width: 21px
-                  - height: 21px
-                  - color: var(--ec-50df90)
-                  name:
-                  - justify-self: start
-                  - align-self: end
-                  - font-size: 13px
-                  - font-weight: '600'
-                  - color: var(--ec-eafff2)
-                  - text-align: left
-                  label:
-                  - justify-self: start
-                  - align-self: start
-                  - font-size: 11px
-                  - color: var(--ec-b9d5ca)
-                  - text-align: left
-                  custom_fields:
-                    action:
-                    - justify-self: end
-                    - align-self: center
-                custom_fields:
-                  action: <span style="display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:29px;padding:0 8px;box-sizing:border-box;border:1px solid var(--ec-43bf80);border-radius:15px;background:var(--ec-164a36);color:var(--ec-dfffe9);font-size:11px;font-weight:600">Activeer</span>
-              - type: custom:button-card
-                entity: climate.oprit_enyaq_airco
-                show_name: true
-                show_icon: true
-                show_state: false
-                show_label: true
-                name: Klimaatregeling
-                icon: mdi:air-conditioner
-                label: '[[[ return entity?.state === ''heat_cool'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
-                tap_action:
-                  action: call-service
-                  service: climate.set_hvac_mode
-                  service_data:
-                    entity_id: climate.oprit_enyaq_airco
-                    hvac_mode: '[[[ return entity.state === ''off'' ? ''heat_cool'' : ''off''; ]]]'
-                styles:
-                  card:
-                  - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                  - border: 1px solid var(--ec-174c3f)
-                  - border-radius: 17px
-                  - padding: 10px 14px
-                  - height: 62px
-                  - box-shadow: '0 3px 14px #0004'
-                  - box-sizing: border-box
-                  - overflow: hidden
-                  grid:
-                  - grid-template-areas: '"i n toggle" "i l toggle"'
-                  - grid-template-columns: 28px minmax(0,1fr) 48px
-                  - grid-template-rows: 1fr 1fr
-                  - column-gap: 12px
-                  img_cell:
-                  - width: 28px
-                  - height: 28px
-                  - justify-self: start
-                  - align-self: center
-                  icon:
-                  - width: 21px
-                  - height: 21px
-                  - color: var(--ec-50df90)
-                  name:
-                  - justify-self: start
-                  - align-self: end
-                  - font-size: 13px
-                  - font-weight: '600'
-                  - color: var(--ec-eafff2)
-                  - text-align: left
-                  label:
-                  - justify-self: start
-                  - align-self: start
-                  - font-size: 11px
-                  - color: var(--ec-b9d5ca)
-                  - text-align: left
-                  custom_fields:
-                    toggle:
-                    - justify-self: end
-                    - align-self: center
-                custom_fields:
-                  toggle: '[[[ const on = entity?.state === ''heat_cool''; const valid = [''heat_cool'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
-                triggers_update:
-                - climate.oprit_enyaq_airco
-                state:
-                - value: unavailable
-                  styles:
-                    card:
-                    - 'opacity: 0.55'
-              - type: custom:button-card
-                entity: switch.skoda_enyaq_airconditioning_timer_1
-                show_name: true
-                show_icon: true
-                show_state: false
-                show_label: true
-                name: Klimaattimer 1
-                icon: mdi:calendar-clock
-                label: '[[[ return entity?.state === ''on'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
-                tap_action:
-                  action: toggle
-                styles:
-                  card:
-                  - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                  - border: 1px solid var(--ec-174c3f)
-                  - border-radius: 17px
-                  - padding: 10px 14px
-                  - height: 62px
-                  - box-shadow: '0 3px 14px #0004'
-                  - box-sizing: border-box
-                  - overflow: hidden
-                  grid:
-                  - grid-template-areas: '"i n toggle" "i l toggle"'
-                  - grid-template-columns: 28px minmax(0,1fr) 48px
-                  - grid-template-rows: 1fr 1fr
-                  - column-gap: 12px
-                  img_cell:
-                  - width: 28px
-                  - height: 28px
-                  - justify-self: start
-                  - align-self: center
-                  icon:
-                  - width: 21px
-                  - height: 21px
-                  - color: var(--ec-50df90)
-                  name:
-                  - justify-self: start
-                  - align-self: end
-                  - font-size: 13px
-                  - font-weight: '600'
-                  - color: var(--ec-eafff2)
-                  - text-align: left
-                  label:
-                  - justify-self: start
-                  - align-self: start
-                  - font-size: 11px
-                  - color: var(--ec-b9d5ca)
-                  - text-align: left
-                  custom_fields:
-                    toggle:
-                    - justify-self: end
-                    - align-self: center
-                custom_fields:
-                  toggle: '[[[ const on = entity?.state === ''on''; const valid = [''on'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
-                triggers_update:
-                - switch.skoda_enyaq_airconditioning_timer_1
-              - type: custom:button-card
-                entity: switch.skoda_enyaq_airconditioning_timer_2
-                show_name: true
-                show_icon: true
-                show_state: false
-                show_label: true
-                name: Klimaattimer 2
-                icon: mdi:calendar-clock
-                label: '[[[ return entity?.state === ''on'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
-                tap_action:
-                  action: toggle
-                styles:
-                  card:
-                  - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
-                  - border: 1px solid var(--ec-174c3f)
-                  - border-radius: 17px
-                  - padding: 10px 14px
-                  - height: 62px
-                  - box-shadow: '0 3px 14px #0004'
-                  - box-sizing: border-box
-                  - overflow: hidden
-                  grid:
-                  - grid-template-areas: '"i n toggle" "i l toggle"'
-                  - grid-template-columns: 28px minmax(0,1fr) 48px
-                  - grid-template-rows: 1fr 1fr
-                  - column-gap: 12px
-                  img_cell:
-                  - width: 28px
-                  - height: 28px
-                  - justify-self: start
-                  - align-self: center
-                  icon:
-                  - width: 21px
-                  - height: 21px
-                  - color: var(--ec-50df90)
-                  name:
-                  - justify-self: start
-                  - align-self: end
-                  - font-size: 13px
-                  - font-weight: '600'
-                  - color: var(--ec-eafff2)
-                  - text-align: left
-                  label:
-                  - justify-self: start
-                  - align-self: start
-                  - font-size: 11px
-                  - color: var(--ec-b9d5ca)
-                  - text-align: left
-                  custom_fields:
-                    toggle:
-                    - justify-self: end
-                    - align-self: center
-                custom_fields:
-                  toggle: '[[[ const on = entity?.state === ''on''; const valid = [''on'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
-                triggers_update:
-                - switch.skoda_enyaq_airconditioning_timer_2
-              card_mod:
-                style: |2-
-
-                  @media (max-width: 1500px) and (min-width: 800px) {
-                    #root { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-                  }
-                  @media (max-width: 799px) {
-                    #root { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
-                  }
-
-                  @media (max-width: 600px) {
-                    #root { grid-template-columns: minmax(0, 1fr) !important; }
-                    :host #root { grid-template-columns: minmax(0, 1fr) !important; }
-                  }
-            card_mod:
-              style: |
-                ha-card { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-                /* v127: mobiele titelbalk vult dezelfde beschikbare breedte als de statuskaarten. */
-                :host { display: block !important; width: calc(100% - 16px) !important; max-width: calc(100% - 16px) !important; margin-left: 8px !important; margin-right: 8px !important; box-sizing: border-box !important; }
-                ha-card { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
-                /* Pijltje centreren op de hoogte van de groene titelbalk. */
-                .expand-button, .expand-icon, .expand-toggle, #expand-button, #expand-icon, .chevron, .arrow, .toggle { align-self: center !important; margin-top: 0 !important; margin-bottom: 0 !important; }
-          - type: custom:expander-card
-            expanded: false
-            clear: true
-            padding: 0px
-            child-padding: 0px
-            title-card-padding: 0px
-            gap: 8px
-            title-card-button-overlay: true
-            overlay-margin: 0px
-            title-card:
-              type: heading
               heading: Deuren, ramen en carrosserie
               icon: mdi:car-door
               card_mod:
@@ -3433,6 +2675,71 @@ views:
               triggers_update: *id001
               grid_options:
                 columns: 12
+            - type: custom:button-card
+              entity: climate.oprit_enyaq_airco
+              show_name: true
+              show_icon: true
+              show_state: false
+              show_label: true
+              name: Klimaatregeling
+              icon: mdi:air-conditioner
+              label: '[[[ return entity?.state === ''heat_cool'' ? ''Ingeschakeld'' : entity?.state === ''off'' ? ''Uitgeschakeld'' : ''Niet beschikbaar''; ]]]'
+              tap_action:
+                action: call-service
+                service: climate.set_hvac_mode
+                service_data:
+                  entity_id: climate.oprit_enyaq_airco
+                  hvac_mode: '[[[ return entity.state === ''off'' ? ''heat_cool'' : ''off''; ]]]'
+              styles:
+                card:
+                - background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))
+                - border: 1px solid var(--ec-174c3f)
+                - border-radius: 17px
+                - padding: 10px 14px
+                - height: 62px
+                - box-shadow: '0 3px 14px #0004'
+                - box-sizing: border-box
+                - overflow: hidden
+                grid:
+                - grid-template-areas: '"i n toggle" "i l toggle"'
+                - grid-template-columns: 28px minmax(0,1fr) 48px
+                - grid-template-rows: 1fr 1fr
+                - column-gap: 12px
+                img_cell:
+                - width: 28px
+                - height: 28px
+                - justify-self: start
+                - align-self: center
+                icon:
+                - width: 21px
+                - height: 21px
+                - color: var(--ec-50df90)
+                name:
+                - justify-self: start
+                - align-self: end
+                - font-size: 13px
+                - font-weight: '600'
+                - color: var(--ec-eafff2)
+                - text-align: left
+                label:
+                - justify-self: start
+                - align-self: start
+                - font-size: 11px
+                - color: var(--ec-b9d5ca)
+                - text-align: left
+                custom_fields:
+                  toggle:
+                  - justify-self: end
+                  - align-self: center
+              custom_fields:
+                toggle: '[[[ const on = entity?.state === ''heat_cool''; const valid = [''heat_cool'',''off''].includes(entity?.state); return `<div style="width:42px;height:23px;border-radius:20px;background:${!valid?''var(--ec-58635f)'':on?''var(--ec-50df90)'':''var(--ec-3c554b)''};padding:3px;box-sizing:border-box;display:flex;justify-content:${on?''flex-end'':''flex-start''};align-items:center"><div style="width:17px;height:17px;background:${on?''var(--ec-063023)'':''var(--ec-e3ede7)''};border-radius:50%"></div></div>`; ]]]'
+              triggers_update:
+              - climate.oprit_enyaq_airco
+              state:
+              - value: unavailable
+                styles:
+                  card:
+                  - 'opacity: 0.55'
             card_mod:
               style: |
                 ha-card { background: transparent !important; border: 0 !important; box-shadow: none !important; }

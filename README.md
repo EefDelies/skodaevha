@@ -20,7 +20,7 @@ The dashboard and the entity names are in **Dutch**. The logic is specific to th
 >
 > The custom [MySkoda](https://github.com/skodaconnect/homeassistant-myskoda) integration no longer works (Škoda closed the old API to unofficial clients) and is no longer needed. The dashboard now uses the official integration everywhere it can, including a simple open/closed list for doors, windows, boot, bonnet, lock and lights (the official integration only reports doors and windows as a group).
 >
-> A few dashboard tiles still point to MySkoda entities, because the official integration has no equivalent yet: lock/unlock control, flashing lights and horn, climate timers and charging speed (km/h). Without MySkoda they show *unavailable*. The automatic wake-up has been removed.
+> Lock/unlock, flashing lights, horn and climate timers have been removed from the dashboard, because the official integration cannot do these yet. Only the charging-speed tile (km/h) still points to MySkoda and shows *unavailable* without it. The automatic wake-up has been removed.
 
 ## Requirements
 
@@ -95,7 +95,7 @@ The entity IDs come from the author's installation. Replace them with your own (
 |---|---|
 | `sensor.oprit_zaptec_go2_*`, `switch.oprit_zaptec_go2_*`, `binary_sensor.oprit_zaptec_go2_*` | Zaptec charger entities ("oprit" is the charger name) |
 | `sensor.oprit_enyaq_*`, `binary_sensor.oprit_enyaq_oplaadkabel`, `switch.oprit_enyaq_laden`, `device_tracker.oprit_enyaq` | Official Škoda integration ("oprit" is the area the car is in; the entity IDs follow your own area and vehicle name) |
-| `lock.skoda_enyaq_*`, `button.skoda_enyaq_*`, `switch.skoda_enyaq_airconditioning_timer_*`, `sensor.skoda_enyaq_laadsnelheid` | Former MySkoda entities on a few dashboard tiles without an official equivalent (optional) |
+| `sensor.skoda_enyaq_laadsnelheid` | Former MySkoda charging-speed tile without an official equivalent (optional) |
 | `sensor.electricity_meter_energieverbruik` / `…_energieproductie` | P1 meter import/export power |
 | `sensor.nord_pool_nl_huidige_prijs` | Nord Pool current price (also used to find the Nord Pool config entry) |
 
