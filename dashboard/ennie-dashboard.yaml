@@ -1658,13 +1658,13 @@ views:
                       ['mdi:car-key','Slot','binary_sensor.oprit_enyaq_slot','Ontgrendeld','Vergrendeld'],
                       ['mdi:car-light-dimmed','Lichten','binary_sensor.oprit_enyaq_lichten','Aan','Uit']
                     ];
-                    const html = rows.map(([icon,label,id,onT,offT]) => {
+                    const regels = rows.map(([icon,label,id,onT,offT]) => {
                       const s = st(id), known = s==='on' || s==='off';
                       const color = !known ? 'var(--ec-91a19e)' : s==='on' ? 'var(--ec-ff646c)' : 'var(--ec-48df96)';
                       const text = !known ? 'Onbekend' : s==='on' ? onT : offT;
                       return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:20px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
                     }).join('');
-                    return `<div class="ennie-list">${html}</div>`;
+                    return `<div class="ennie-list">${regels}</div>`;
                     ]]]
                 styles:
                   card:
@@ -3362,13 +3362,13 @@ views:
                     ['mdi:car-key','Slot','binary_sensor.oprit_enyaq_slot','Ontgrendeld','Vergrendeld'],
                     ['mdi:car-light-dimmed','Lichten','binary_sensor.oprit_enyaq_lichten','Aan','Uit']
                   ];
-                  const html = rows.map(([icon,label,id,onT,offT]) => {
+                  const regels = rows.map(([icon,label,id,onT,offT]) => {
                     const s = st(id), known = s==='on' || s==='off';
                     const color = !known ? 'var(--ec-91a19e)' : s==='on' ? 'var(--ec-ff646c)' : 'var(--ec-48df96)';
                     const text = !known ? 'Onbekend' : s==='on' ? onT : offT;
                     return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:20px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
                   }).join('');
-                  return `<div class="ennie-list">${html}</div>`;
+                  return `<div class="ennie-list">${regels}</div>`;
                   ]]]
               styles:
                 card:

@@ -24,6 +24,10 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 - `Ennie - Automatisch wakker maken` (`ennie_automatisch_wakker_maken`): waking the car was only possible through MySkoda, which no longer works.
 
+### Fixed
+
+- Doors/windows list on the dashboard showed `ButtonCardJSTemplateError`: the template declared a variable named `html`, which button-card already provides.
+
 ## [2.5.0] - 2026-12-07
 
 ### Changed
