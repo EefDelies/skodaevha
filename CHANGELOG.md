@@ -27,6 +27,7 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 ### Fixed
 
 - Doors/windows list on the dashboard showed `ButtonCardJSTemplateError`: the template declared a variable named `html`, which button-card already provides.
+- Doors/windows list was narrow and pushed to the right; it now uses the same layout and spacing as the vehicle info tile next to it.
 
 ## [2.5.0] - 2026-12-07
 

@@ -1662,40 +1662,55 @@ views:
                       const s = st(id), known = s==='on' || s==='off';
                       const color = !known ? 'var(--ec-91a19e)' : s==='on' ? 'var(--ec-ff646c)' : 'var(--ec-48df96)';
                       const text = !known ? 'Onbekend' : s==='on' ? onT : offT;
-                      return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:20px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
+                      return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:19px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
                     }).join('');
                     return `<div class="ennie-list">${regels}</div>`;
                     ]]]
                 styles:
                   card:
-                  - 'background-color: var(--ec-061914) !important'
-                  - 'background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310)) !important'
-                  - 'border: 1px solid var(--ec-174c3f) !important'
+                  - 'padding: 10px 14px'
+                  - 'background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))'
+                  - 'border: 1px solid var(--ec-174c3f)'
                   - 'border-radius: 17px'
+                  - 'color: var(--ec-eafff2)'
                   - 'box-shadow: 0 3px 14px #0004'
-                  - 'overflow: hidden'
-                  - 'padding: 12px 14px'
+                  - 'text-align: left'
+                  - 'width: 100%'
+                  - 'box-sizing: border-box'
+                  - 'position: relative'
                   grid:
-                  - 'grid-template-areas: "panel"'
-                  - 'grid-template-columns: minmax(0,1fr)'
-                  - 'grid-template-rows: auto'
-                  - 'justify-items: stretch'
+                  - 'display: block'
+                  - 'width: 100%'
+                  - 'min-width: 0'
+                  - 'margin: 0'
+                  - 'padding: 0'
+                  - 'text-align: left'
                   custom_fields:
-                    panel:
+                    content:
+                    - 'display: block'
+                    - 'position: relative'
+                    - 'inset: auto'
                     - 'width: 100%'
                     - 'min-width: 0'
-                    - 'display: block'
-                    - 'box-sizing: border-box'
+                    - 'max-width: none'
+                    - 'margin: 0'
+                    - 'padding: 0'
                     - 'justify-self: stretch'
                     - 'align-self: stretch'
-                    - 'max-width: 100%'
-                extra_styles: |2
-
-                  .ennie-list{display:flex;flex-direction:column;width:100%;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;}
-                  .ennie-row{display:grid;grid-template-columns:22px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:40px;padding:0 4px;border-bottom:1px solid var(--ec-174c3f);}
-                  .ennie-row:last-child{border-bottom:0;}
-                  .ennie-label{font-size:13px;min-width:0;}
+                    - 'text-align: left'
+                    - 'box-sizing: border-box'
+                extra_styles: |
+                  #container { display: block !important; width: 100% !important; min-width: 0 !important; text-align: left !important; }
+                  #custom_fields { display: block !important; width: 100% !important; min-width: 0 !important; text-align: left !important; }
+                  #custom_fields > div { display: block !important; width: 100% !important; min-width: 0 !important; text-align: left !important; }
+                  .ennie-list{display:flex;flex-direction:column;width:100%;min-width:0;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;padding:0 16px;}
+                  .ennie-row{display:grid;width:100%;grid-template-columns:20px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:37px;}
+                  .ennie-label{font-size:13px;min-width:0;text-align:left;}
                   .ennie-val{font-size:12px;font-weight:600;text-align:right;white-space:nowrap;}
+                  /* Extra binnenruimte uitsluitend op smalle telefoons */
+                  @media (max-width: 600px) {
+                    ha-card {padding: 12px 14px !important;}
+                  }
                 triggers_update: &id001
                 - binary_sensor.oprit_enyaq_deuren
                 - binary_sensor.oprit_enyaq_ramen
@@ -3366,37 +3381,55 @@ views:
                     const s = st(id), known = s==='on' || s==='off';
                     const color = !known ? 'var(--ec-91a19e)' : s==='on' ? 'var(--ec-ff646c)' : 'var(--ec-48df96)';
                     const text = !known ? 'Onbekend' : s==='on' ? onT : offT;
-                    return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:20px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
+                    return `<div class="ennie-row"><ha-icon icon="${icon}" style="color:${color};--mdc-icon-size:19px"></ha-icon><span class="ennie-label">${label}</span><span class="ennie-val" style="color:${color}">${text}</span></div>`;
                   }).join('');
                   return `<div class="ennie-list">${regels}</div>`;
                   ]]]
               styles:
                 card:
-                - 'background-color: var(--ec-061914) !important'
-                - 'background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310)) !important'
-                - 'border: 1px solid var(--ec-174c3f) !important'
+                - 'padding: 16px 28px 16px 18px'
+                - 'background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))'
+                - 'border: 1px solid var(--ec-174c3f)'
                 - 'border-radius: 17px'
+                - 'color: var(--ec-eafff2)'
                 - 'box-shadow: 0 3px 14px #0004'
-                - 'overflow: hidden'
-                - 'padding: 12px 14px'
+                - 'text-align: left'
+                - 'width: 100%'
+                - 'box-sizing: border-box'
+                - 'position: relative'
                 grid:
-                - 'grid-template-areas: "panel"'
-                - 'grid-template-columns: minmax(0,1fr)'
-                - 'grid-template-rows: auto'
-                - 'justify-items: stretch'
+                - 'display: block'
+                - 'width: 100%'
+                - 'min-width: 0'
+                - 'margin: 0'
+                - 'padding: 0'
+                - 'text-align: left'
                 custom_fields:
-                  panel:
+                  content:
+                  - 'display: block'
+                  - 'position: relative'
+                  - 'inset: auto'
                   - 'width: 100%'
                   - 'min-width: 0'
-                  - 'display: block'
+                  - 'max-width: none'
+                  - 'margin: 0'
+                  - 'padding: 0'
+                  - 'justify-self: stretch'
+                  - 'align-self: stretch'
+                  - 'text-align: left'
                   - 'box-sizing: border-box'
-              extra_styles: |2
-
-                .ennie-list{display:flex;flex-direction:column;width:100%;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;}
-                .ennie-row{display:grid;grid-template-columns:22px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:40px;padding:0 4px;border-bottom:1px solid var(--ec-174c3f);}
-                .ennie-row:last-child{border-bottom:0;}
-                .ennie-label{font-size:13px;min-width:0;}
+              extra_styles: |
+                #container { display: block !important; width: 100% !important; min-width: 0 !important; text-align: left !important; }
+                #custom_fields { display: block !important; width: 100% !important; min-width: 0 !important; text-align: left !important; }
+                #custom_fields > div { display: block !important; width: 100% !important; min-width: 0 !important; text-align: left !important; }
+                .ennie-list{display:flex;flex-direction:column;width:100%;min-width:0;box-sizing:border-box;color:var(--ec-eafff2);text-align:left;}
+                .ennie-row{display:grid;width:100%;grid-template-columns:20px minmax(0,1fr) max-content;align-items:center;gap:8px;min-height:37px;}
+                .ennie-label{font-size:13px;min-width:0;text-align:left;}
                 .ennie-val{font-size:12px;font-weight:600;text-align:right;white-space:nowrap;}
+                /* Extra binnenruimte uitsluitend op smalle telefoons */
+                @media (max-width: 600px) {
+                  ha-card {padding: 18px 20px !important;}
+                }
               triggers_update: *id001
               grid_options:
                 columns: 12
