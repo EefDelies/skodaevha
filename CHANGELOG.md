@@ -8,6 +8,20 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-07
+
+### Breaking changes
+
+Version 3.0 drops the custom MySkoda integration completely: the dashboard, the packages and the automations now only use the official Škoda integration (Home Assistant 2026.12 or later). MySkoda no longer works because Škoda closed the old API to unofficial clients.
+
+**Upgrading from 2.x**
+
+1. Install the official [Škoda](https://www.home-assistant.io/integrations/skoda/) integration if you have not already (needed since 2.5.0 for the packages).
+2. Replace the `oprit_enyaq_*` entity IDs in `dashboard/ennie-dashboard.yaml` and `packages/` with the entity IDs of your own car, then re-import the dashboard.
+3. Set `input_number.ennie_accucapaciteit` (net battery capacity) on the dashboard; the new charging-speed sensor needs it.
+4. Remove the automation `Ennie - Automatisch wakker maken` if it is still in your setup, and remove the MySkoda integration (Settings > Devices & services, then uninstall it from HACS/Marketplace).
+5. The dashboard no longer has the "Bediening" section (lock/unlock, flashing lights, horn, climate timers): the official integration cannot do these yet.
+
 ### Added
 
 - `sensor.ennie_skoda_laatst_bijgewerkt` (in `packages/ennie_slim_laden.yaml`): the last time the official Škoda integration fetched data for the car (latest `last_reported` of its entities, re-evaluated every minute). Replaces MySkoda's "last updated" sensor on the dashboard.
@@ -19,7 +33,7 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 - The remaining-charging-time tile handles the official `time_to_full_charge` sensor, which is a timestamp instead of a number of minutes.
 - The car picture with individual doors and windows is replaced by a list of doors, windows, boot, bonnet, lock and lights: red when open/unlocked/on, green when closed/locked/off. The official integration only reports doors and windows as a group.
 - The car info tile now shows data actuality, last update, odometer, charging cable and location; outside temperature, next service, software version, connection state and charging-cable lock (MySkoda only) are removed.
-- README: MySkoda is no longer needed; only a few tiles without an official equivalent still reference it.
+- README: MySkoda is no longer needed; nothing in the packages or the dashboard references it any more.
 
 ### Removed
 
@@ -106,7 +120,8 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 ### Added
 - First public release: Ennie dashboard, smart-charging and manual-charging packages, Nord Pool chart prices, ERE certificates and the `ennie_laadkosten` custom component with PDF expense claims.
 
-[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/EefDelies/skodaevha/compare/v2.5.0...v3.0.0
 [2.5.0]: https://github.com/EefDelies/skodaevha/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/EefDelies/skodaevha/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/EefDelies/skodaevha/compare/v2.2.0...v2.3.0
