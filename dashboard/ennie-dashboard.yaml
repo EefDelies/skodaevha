@@ -194,6 +194,15 @@ views:
              const updatedMs=updatedDate.getTime();
              const updatedAge=Number.isFinite(updatedMs)?Math.max(0,Math.floor((Date.now()-updatedMs)/60000)):null;
              const updatedText=updatedAge===null?'Onbekend':updatedAge<1?'Zojuist':updatedAge===1?'1 minuut geleden':updatedAge<60?`${updatedAge} minuten geleden`:updatedAge<120?'1 uur geleden':updatedAge<1440?`${Math.floor(updatedAge/60)} uur geleden`:updatedAge<2880?'1 dag geleden':`${Math.floor(updatedAge/1440)} dagen geleden`;
+             const vertrekActief=s('input_boolean.ennie_vertrekstop_actief')==='on';
+             const vertrekTonen=vertrekActief || ['connected_charging','connected_requesting','connected_finished'].includes(zaptecMode);
+             const vertrekBox=!vertrekTonen?'':vertrekActief?`<div class="ennie-vertrek" style="order:1;flex:.7;min-height:0;overflow:hidden;border:1px solid #48df96;border-radius:14px;background:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:6px 11px;box-sizing:border-box">
+                   <ha-icon icon="mdi:check-circle" style="--mdc-icon-size:24px;color:#48df96;flex-shrink:0"></ha-icon>
+                   <div style="min-width:0;flex:1;text-align:left"><div style="font-size:clamp(10px,.95vw,14px);font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Laden gestopt</div><div style="font-size:clamp(10px,.8vw,12px);color:#c6dbd0;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Haal de stekker eruit</div></div>
+                 </div>`:`<div class="ennie-vertrek" onclick="event.stopPropagation(); if(confirm('Laden stoppen zodat je de stekker eruit kunt halen?')){document.querySelector('home-assistant').hass.callService('script','ennie_laden_stoppen_voor_vertrek');}" style="order:1;flex:.7;min-height:0;overflow:hidden;border:1px solid #12533c;border-radius:14px;background:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:6px 11px;box-sizing:border-box;cursor:pointer">
+                   <ha-icon icon="mdi:power-plug-off-outline" style="--mdc-icon-size:24px;color:#48df96;flex-shrink:0"></ha-icon>
+                   <div style="min-width:0;flex:1;text-align:left"><div style="font-size:clamp(10px,.95vw,14px);font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Stoppen voor vertrek</div><div style="font-size:clamp(10px,.8vw,12px);color:#c6dbd0;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Stekker vrijgeven</div></div>
+                 </div>`;
              const col = pct === null ? '#879a92' : pct < 10 ? '#f44336' : pct <= 20 ? '#ff9800' : '#43e38e';
              return `
              <style>
@@ -225,6 +234,11 @@ views:
                  .ennie-hero-right > div:nth-child(2) div div {font-size:11px !important;line-height:1.1 !important;}
                  .ennie-hero-right > div:nth-child(3) div div {font-size:10px !important;line-height:1.1 !important;}
                  .ennie-hero-right > div:nth-child(2) > ha-icon:last-child {display:none !important;}
+                 .ennie-hero-right.ennie-has-vertrek {height:203px !important;grid-template-rows:83px 55px 45px !important;}
+                 .ennie-hero-right > div:first-child {grid-row:1 !important;}
+                 .ennie-hero-right > div:nth-child(2), .ennie-hero-right > div:nth-child(3) {grid-row:2 !important;}
+                 .ennie-hero-right > .ennie-vertrek {grid-column:1 / -1 !important;grid-row:3 !important;padding:6px 12px !important;}
+                 .ennie-hero-right > .ennie-vertrek div div {font-size:11px !important;line-height:1.1 !important;}
                  .ennie-ext-sep {display:none !important;}
                  .ennie-ext-detail {display:block !important;font-size:10px !important;font-weight:500 !important;color:#c6dbd0 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;margin-top:2px !important;}
                }
@@ -262,7 +276,7 @@ views:
                  <div style="font-size:clamp(11px,.85vw,14px);line-height:1.5;color:#d3e5db">Enyaq 85<br>Sportline Tour Edition<br>MY2026</div>
                </div>
                <div class="ennie-mobile-name">Ennie</div>
-               <div class="ennie-hero-right" style="position:absolute;right:2.6%;top:8%;bottom:8%;width:21%;display:flex;flex-direction:column;gap:10px;z-index:2">
+               <div class="ennie-hero-right${vertrekTonen?' ennie-has-vertrek':''}" style="position:absolute;right:2.6%;top:8%;bottom:8%;width:21%;display:flex;flex-direction:column;gap:10px;z-index:2">
                  <div style="flex:1.25;min-height:0;border:1px solid #12533c;border-radius:14px;background:rgba(0,21,17,.50);display:grid;grid-template-columns:minmax(0,1.05fr) 1px minmax(0,1fr);align-items:center;padding:9px 8px;column-gap:6px;box-sizing:border-box;overflow:hidden">
                    <div style="min-width:0;display:flex;align-items:center;gap:5px">
                      <ha-icon icon="${pct === null ? 'mdi:battery-unknown' : pct <= 0 ? 'mdi:battery-outline' : pct >= 100 ? 'mdi:battery' : `mdi:battery-${Math.max(10, Math.min(90, Math.ceil(pct / 10) * 10))}`}" style="--mdc-icon-size:24px;color:${col};flex-shrink:0"></ha-icon>
@@ -278,10 +292,11 @@ views:
                    <ha-icon icon="mdi:power-plug" style="--mdc-icon-size:28px;color:#e9f7f1"></ha-icon>
                    <div style="flex:1;min-width:0"><div style="font-size:clamp(12px,1.1vw,17px);font-weight:650">${chargeText}</div></div>
                  </div>
-                 <div onclick="event.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', {detail:{entityId:'sensor.ennie_skoda_laatst_bijgewerkt'},bubbles:true,composed:true}));" style="flex:.78;min-height:0;border:1px solid #12533c;border-radius:14px;background:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:7px 11px;box-sizing:border-box;cursor:pointer">
+                 <div onclick="event.stopPropagation(); this.dispatchEvent(new CustomEvent('hass-more-info', {detail:{entityId:'sensor.ennie_skoda_laatst_bijgewerkt'},bubbles:true,composed:true}));" style="order:2;flex:.78;min-height:0;border:1px solid #12533c;border-radius:14px;background:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:7px 11px;box-sizing:border-box;cursor:pointer">
                    <ha-icon icon="mdi:refresh" style="--mdc-icon-size:25px;color:#48df96;flex-shrink:0"></ha-icon>
                    <div style="min-width:0;flex:1;text-align:left"><div style="font-size:clamp(10px,.95vw,14px);font-weight:650;line-height:1.15;white-space:normal">Gegevens bijgewerkt</div><div style="font-size:clamp(10px,.8vw,12px);color:#c6dbd0;line-height:1.2;margin-top:3px">${updatedText}</div></div>
                  </div>
+                 ${vertrekBox}
                </div>
              </div>`;
             ]]]
@@ -315,6 +330,7 @@ views:
         - input_number.ennie_max_laadpercentage
         - sensor.ennie_laadlocatie
         - device_tracker.oprit_enyaq
+        - input_boolean.ennie_vertrekstop_actief
         update_timer: 60000
         extra_styles: |2-
 
@@ -358,71 +374,6 @@ views:
             cards:
             - type: vertical-stack
               cards:
-              - type: conditional
-                conditions:
-                - condition: or
-                  conditions:
-                  - condition: state
-                    entity: sensor.oprit_zaptec_go2_opladermodus
-                    state:
-                    - connected_charging
-                    - connected_requesting
-                    - connected_finished
-                  - condition: state
-                    entity: input_boolean.ennie_vertrekstop_actief
-                    state: 'on'
-                card:
-                  type: custom:button-card
-                  entity: input_boolean.ennie_vertrekstop_actief
-                  show_icon: false
-                  show_name: false
-                  show_label: false
-                  show_state: false
-                  tap_action:
-                    action: call-service
-                    service: script.ennie_laden_stoppen_voor_vertrek
-                    confirmation:
-                      text: Laden stoppen zodat je de stekker eruit kunt halen?
-                  hold_action:
-                    action: more-info
-                  custom_fields:
-                    content: |-
-                      <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 40px;box-sizing:border-box;"><ha-icon class="ennie-info" icon="mdi:information-outline" data-titel="Laden stoppen voor vertrek" data-tekst="Stopt het thuisladen zodat je de stekker eruit kunt halen. Automatisch laden gaat tijdelijk uit, anders start het slimme laden binnen een paar minuten weer.
-
-                      Zodra de stekker eruit is, of Ennie weg is, gaat automatisch laden vanzelf weer aan. Ben je na 2 uur nog niet weg, dan laadt Ennie gewoon verder. Op je telefoon krijg je een melding als het laden gestopt is." ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" onpointerdown="event.stopPropagation()" onpointerup="event.stopPropagation()" onmousedown="event.stopPropagation()" onmouseup="event.stopPropagation()" onclick="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" style="position:absolute;top:50%;transform:translateY(-50%);right:6px;padding:6px;z-index:3;--mdc-icon-size:18px;color:var(--ec-a6c5b9);cursor:pointer"></ha-icon><ha-icon icon="mdi:power-plug-off-outline" style="width:22px;height:22px;color:var(--ec-50df90);flex-shrink:0;"></ha-icon><span style="font-size:14px;font-weight:600;color:var(--ec-eafff2);text-align:center;">Laden stoppen voor vertrek</span></div>
-                  state:
-                  - value: 'on'
-                    custom_fields:
-                      content: |-
-                        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 40px;box-sizing:border-box;"><ha-icon class="ennie-info" icon="mdi:information-outline" data-titel="Laden stoppen voor vertrek" data-tekst="Stopt het thuisladen zodat je de stekker eruit kunt halen. Automatisch laden gaat tijdelijk uit, anders start het slimme laden binnen een paar minuten weer.
-
-                        Zodra de stekker eruit is, of Ennie weg is, gaat automatisch laden vanzelf weer aan. Ben je na 2 uur nog niet weg, dan laadt Ennie gewoon verder. Op je telefoon krijg je een melding als het laden gestopt is." ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" onpointerdown="event.stopPropagation()" onpointerup="event.stopPropagation()" onmousedown="event.stopPropagation()" onmouseup="event.stopPropagation()" onclick="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" style="position:absolute;top:50%;transform:translateY(-50%);right:6px;padding:6px;z-index:3;--mdc-icon-size:18px;color:var(--ec-a6c5b9);cursor:pointer"></ha-icon><ha-icon icon="mdi:check-circle" style="width:22px;height:22px;color:var(--ec-5cf0a0);flex-shrink:0;"></ha-icon><span style="font-size:14px;font-weight:600;color:var(--ec-eafff2);text-align:center;">Laden gestopt · haal de stekker eruit</span></div>
-                    styles:
-                      card:
-                      - 'border: 1px solid var(--ec-50df90)'
-                  styles:
-                    card:
-                    - 'height: 54px'
-                    - 'padding: 0'
-                    - 'background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))'
-                    - 'border: 1px solid var(--ec-174c3f)'
-                    - 'border-radius: 17px'
-                    - 'box-shadow: 0 3px 14px #0004'
-                    - 'color: var(--ec-eafff2)'
-                    - 'overflow: hidden'
-                    - 'display: block'
-                    grid:
-                    - 'grid-template-areas: "content"'
-                    - 'grid-template-columns: minmax(0, 1fr)'
-                    - 'grid-template-rows: 54px'
-                    custom_fields:
-                      content:
-                      - 'width: 100%'
-                      - 'height: 54px'
-                  extra_styles: |
-                    ha-card { position: relative !important; }
-                    #container, #custom_fields, #content, #custom_fields > div { position: static !important; }
-                    /* ennie-info-pos */
               - type: grid
                 columns: 4
                 square: false
@@ -1767,71 +1718,6 @@ views:
               cards:
               - type: vertical-stack
                 cards:
-                - type: conditional
-                  conditions:
-                  - condition: or
-                    conditions:
-                    - condition: state
-                      entity: sensor.oprit_zaptec_go2_opladermodus
-                      state:
-                      - connected_charging
-                      - connected_requesting
-                      - connected_finished
-                    - condition: state
-                      entity: input_boolean.ennie_vertrekstop_actief
-                      state: 'on'
-                  card:
-                    type: custom:button-card
-                    entity: input_boolean.ennie_vertrekstop_actief
-                    show_icon: false
-                    show_name: false
-                    show_label: false
-                    show_state: false
-                    tap_action:
-                      action: call-service
-                      service: script.ennie_laden_stoppen_voor_vertrek
-                      confirmation:
-                        text: Laden stoppen zodat je de stekker eruit kunt halen?
-                    hold_action:
-                      action: more-info
-                    custom_fields:
-                      content: |-
-                        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 40px;box-sizing:border-box;"><ha-icon class="ennie-info" icon="mdi:information-outline" data-titel="Laden stoppen voor vertrek" data-tekst="Stopt het thuisladen zodat je de stekker eruit kunt halen. Automatisch laden gaat tijdelijk uit, anders start het slimme laden binnen een paar minuten weer.
-
-                        Zodra de stekker eruit is, of Ennie weg is, gaat automatisch laden vanzelf weer aan. Ben je na 2 uur nog niet weg, dan laadt Ennie gewoon verder. Op je telefoon krijg je een melding als het laden gestopt is." ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" onpointerdown="event.stopPropagation()" onpointerup="event.stopPropagation()" onmousedown="event.stopPropagation()" onmouseup="event.stopPropagation()" onclick="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" style="position:absolute;top:50%;transform:translateY(-50%);right:6px;padding:6px;z-index:3;--mdc-icon-size:18px;color:var(--ec-a6c5b9);cursor:pointer"></ha-icon><ha-icon icon="mdi:power-plug-off-outline" style="width:22px;height:22px;color:var(--ec-50df90);flex-shrink:0;"></ha-icon><span style="font-size:14px;font-weight:600;color:var(--ec-eafff2);text-align:center;">Laden stoppen voor vertrek</span></div>
-                    state:
-                    - value: 'on'
-                      custom_fields:
-                        content: |-
-                          <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 40px;box-sizing:border-box;"><ha-icon class="ennie-info" icon="mdi:information-outline" data-titel="Laden stoppen voor vertrek" data-tekst="Stopt het thuisladen zodat je de stekker eruit kunt halen. Automatisch laden gaat tijdelijk uit, anders start het slimme laden binnen een paar minuten weer.
-
-                          Zodra de stekker eruit is, of Ennie weg is, gaat automatisch laden vanzelf weer aan. Ben je na 2 uur nog niet weg, dan laadt Ennie gewoon verder. Op je telefoon krijg je een melding als het laden gestopt is." ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" onpointerdown="event.stopPropagation()" onpointerup="event.stopPropagation()" onmousedown="event.stopPropagation()" onmouseup="event.stopPropagation()" onclick="event.stopPropagation();event.preventDefault();window.enniePopup&&window.enniePopup(this.dataset.titel,this.dataset.tekst)" style="position:absolute;top:50%;transform:translateY(-50%);right:6px;padding:6px;z-index:3;--mdc-icon-size:18px;color:var(--ec-a6c5b9);cursor:pointer"></ha-icon><ha-icon icon="mdi:check-circle" style="width:22px;height:22px;color:var(--ec-5cf0a0);flex-shrink:0;"></ha-icon><span style="font-size:14px;font-weight:600;color:var(--ec-eafff2);text-align:center;">Laden gestopt · haal de stekker eruit</span></div>
-                      styles:
-                        card:
-                        - 'border: 1px solid var(--ec-50df90)'
-                    styles:
-                      card:
-                      - 'height: 54px'
-                      - 'padding: 0'
-                      - 'background: linear-gradient(145deg,var(--ec-071e19),var(--ec-061310))'
-                      - 'border: 1px solid var(--ec-174c3f)'
-                      - 'border-radius: 17px'
-                      - 'box-shadow: 0 3px 14px #0004'
-                      - 'color: var(--ec-eafff2)'
-                      - 'overflow: hidden'
-                      - 'display: block'
-                      grid:
-                      - 'grid-template-areas: "content"'
-                      - 'grid-template-columns: minmax(0, 1fr)'
-                      - 'grid-template-rows: 54px'
-                      custom_fields:
-                        content:
-                        - 'width: 100%'
-                        - 'height: 54px'
-                    extra_styles: |
-                      ha-card { position: relative !important; }
-                      #container, #custom_fields, #content, #custom_fields > div { position: static !important; }
-                      /* ennie-info-pos */
                 - type: grid
                   columns: 4
                   square: false
