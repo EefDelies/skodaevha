@@ -8,6 +8,10 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+### Added
+
+- "Laden stoppen voor vertrek" button at the top of the Slim laden section (desktop and mobile), shown while the car is plugged into the Zaptec. It runs `script.ennie_laden_stoppen_voor_vertrek` (new package `packages/ennie_vertrekken.yaml`): ends manual charging if active, turns automatic charging off temporarily so smart charging does not restart, stops the Zaptec and sends a phone notification when you can unplug. The automation `ennie_vertrekstop_herstellen` turns automatic charging back on once the cable is out of the Zaptec, the car has left home, or after 2 hours if you did not leave.
+
 ## [3.0.0] - 2026-12-07
 
 ### Breaking changes

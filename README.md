@@ -44,6 +44,7 @@ packages/ennie_handmatig_laden.yaml   manual charging toggle (script + auto-stop
 packages/ere_certificaten.yaml        ERE certificates and revenue estimate
 packages/nord_pool_grafiekprijzen.yaml  today's and tomorrow's quarter-hour prices for the charts
 packages/ennie_kilometers.yaml        lease-year private/business km against prorated limits, office-day counter
+packages/ennie_vertrekken.yaml        "stop charging before leaving" button (script + automatic re-enable)
 dashboard/ennie-dashboard.yaml        the dashboard (raw configuration)
 www/ennie/                            dashboard images
 www/ennie-dashboard.js                dashboard functions: PDF claim button, info pop-ups, business trip form

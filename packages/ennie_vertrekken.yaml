@@ -1,0 +1,140 @@
+# ============================================================
+# ENNIE - LADEN STOPPEN VOOR VERTREK V1.0
+# Eén knop op het dashboard om het thuisladen te stoppen vlak voordat je
+# wegrijdt, zodat je de stekker eruit kunt halen.
+#
+# Wat de knop doet (script.ennie_laden_stoppen_voor_vertrek):
+#   1. Handmatig laden aan? Dan wordt dat eerst netjes beëindigd.
+#   2. Automatisch laden aan? Dan gaat het tijdelijk uit, anders start het
+#      slimme laden binnen 5 minuten weer. Dat wordt onthouden in
+#      input_boolean.ennie_vertrekstop_actief.
+#   3. Laadt de Zaptec? Dan wordt het laden gestopt.
+#
+# Automatisch laden gaat vanzelf weer aan (automation
+# ennie_vertrekstop_herstellen) zodra:
+#   - de stekker uit de Zaptec is (1 minuut 'disconnected'), of
+#   - Ennie niet meer thuis is, of
+#   - je na 2 uur nog steeds niet weg bent (dan laadt Ennie gewoon verder).
+#
+# Nodig: packages ennie_slim_laden en ennie_handmatig_laden.
+# Pas notify.mijn_telefoon aan naar de notify-entiteit van je eigen telefoon.
+# ============================================================
+
+input_boolean:
+  ennie_vertrekstop_actief:
+    name: Ennie laden gestopt voor vertrek
+    icon: mdi:car-arrow-right
+
+script:
+  ennie_laden_stoppen_voor_vertrek:
+    alias: Ennie - Laden stoppen voor vertrek
+    description: >-
+      Stopt het thuisladen zodat de stekker eruit kan. Zet automatisch laden
+      tijdelijk uit; dat gaat vanzelf weer aan als de stekker eruit is.
+    icon: mdi:power-plug-off-outline
+    mode: single
+    sequence:
+      # 1. Handmatig laden netjes beëindigen (herstelt de eerdere automatische stand).
+      - if:
+          - condition: state
+            entity_id: input_boolean.ennie_handmatig_laden
+            state: "on"
+        then:
+          - action: script.ennie_handmatig_laden_wisselen
+      # 2. Automatisch laden tijdelijk uit, en onthouden dat het weer aan moet.
+      - if:
+          - condition: state
+            entity_id: input_boolean.ennie_automatisch_laden
+            state: "on"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.ennie_vertrekstop_actief
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.ennie_automatisch_laden
+      # 3. Zaptec stoppen als hij laadt.
+      - if:
+          - condition: state
+            entity_id: sensor.oprit_zaptec_go2_opladermodus
+            state: connected_charging
+        then:
+          - action: button.press
+            target:
+              entity_id: button.oprit_zaptec_go2_stop_het_opladen
+          - wait_template: >
+              {{ states('sensor.oprit_zaptec_go2_opladermodus') in
+                 ['connected_finished', 'connected_requesting', 'disconnected'] }}
+            timeout: "00:01:00"
+            continue_on_timeout: true
+      - variables:
+          modus: "{{ states('sensor.oprit_zaptec_go2_opladermodus') }}"
+          gestopt: "{{ modus != 'connected_charging' }}"
+          accu: "{{ states('sensor.ennie_accupercentage') }}"
+      - action: notify.send_message
+        continue_on_error: true
+        target:
+          entity_id: notify.mijn_telefoon
+        data:
+          title: "{{ 'Ennie: laden gestopt' if gestopt else 'Ennie: laden nog niet gestopt' }}"
+          message: >-
+            {% if gestopt %}Je kunt de stekker eruit halen{{ ' (accu ' ~ accu ~ '%)' if is_number(accu) else '' }}.
+            Automatisch laden gaat weer aan zodra de stekker eruit is.{% else %}De Zaptec
+            meldt na een minuut nog steeds 'laden'. Controleer de lader of probeer
+            het nog eens.{% endif %}
+
+automation:
+  - id: ennie_vertrekstop_herstellen
+    alias: Ennie - Automatisch laden herstellen na vertrek
+    description: >-
+      Zet automatisch laden weer aan nadat het voor vertrek was uitgezet:
+      zodra de stekker eruit is, Ennie niet meer thuis is, of na 2 uur.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: sensor.oprit_zaptec_go2_opladermodus
+        to: disconnected
+        for: "00:01:00"
+      - trigger: state
+        entity_id: device_tracker.oprit_enyaq
+        from: home
+      - trigger: state
+        entity_id: input_boolean.ennie_vertrekstop_actief
+        to: "on"
+        for: "02:00:00"
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: "/15"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.ennie_vertrekstop_actief
+        state: "on"
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: sensor.oprit_zaptec_go2_opladermodus
+            state: disconnected
+            for: "00:01:00"
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: device_tracker.oprit_enyaq
+                state: home
+          - condition: state
+            entity_id: input_boolean.ennie_vertrekstop_actief
+            state: "on"
+            for: "02:00:00"
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.ennie_automatisch_laden
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.ennie_vertrekstop_actief
+      - action: logbook.log
+        data:
+          name: Ennie
+          message: Automatisch laden weer aangezet na het stoppen voor vertrek.
+          entity_id: input_boolean.ennie_automatisch_laden
