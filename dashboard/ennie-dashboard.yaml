@@ -195,7 +195,7 @@ views:
              const updatedAge=Number.isFinite(updatedMs)?Math.max(0,Math.floor((Date.now()-updatedMs)/60000)):null;
              const updatedText=updatedAge===null?'Onbekend':updatedAge<1?'Zojuist':updatedAge===1?'1 minuut geleden':updatedAge<60?`${updatedAge} minuten geleden`:updatedAge<120?'1 uur geleden':updatedAge<1440?`${Math.floor(updatedAge/60)} uur geleden`:updatedAge<2880?'1 dag geleden':`${Math.floor(updatedAge/1440)} dagen geleden`;
              const vertrekActief=s('input_boolean.ennie_vertrekstop_actief')==='on';
-             const vertrekTonen=vertrekActief || ['connected_charging','connected_requesting','connected_finished'].includes(zaptecMode);
+             const vertrekTonen=vertrekActief || charging;
              const vertrekBox=!vertrekTonen?'':vertrekActief?`<div class="ennie-vertrek" style="order:1;flex:.7;min-height:0;overflow:hidden;border:1px solid #48df96;border-radius:14px;background:rgba(0,21,17,.50);display:flex;align-items:center;gap:9px;padding:6px 11px;box-sizing:border-box">
                    <ha-icon icon="mdi:check-circle" style="--mdc-icon-size:24px;color:#48df96;flex-shrink:0"></ha-icon>
                    <div style="min-width:0;flex:1;text-align:left"><div style="font-size:clamp(10px,.95vw,14px);font-weight:650;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Laden gestopt</div><div style="font-size:clamp(10px,.8vw,12px);color:#c6dbd0;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Haal de stekker eruit</div></div>
