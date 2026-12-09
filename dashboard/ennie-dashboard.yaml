@@ -8166,7 +8166,7 @@ views:
           columnWidth: 60%
           borderRadius: 0
       tooltip:
-        'true':
+        'y':
           formatter: |
             EVAL:function(value) {
               return "€ " + value.toFixed(3) + "/kWh";

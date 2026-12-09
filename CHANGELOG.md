@@ -12,6 +12,10 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 - "Stoppen voor vertrek" tile in the dashboard header (between the charging status and "Gegevens bijgewerkt"; a full-width row on mobile), shown only while the Zaptec is charging (not while the car waits for a better price). Tapping it asks for confirmation; afterwards the tile turns green ("Laden gestopt · Haal de stekker eruit"). It runs `script.ennie_laden_stoppen_voor_vertrek` (new package `packages/ennie_vertrekken.yaml`): ends manual charging if active, turns automatic charging off temporarily so smart charging does not restart, stops the Zaptec and sends a phone notification when you can unplug. The automation `ennie_vertrekstop_herstellen` turns automatic charging back on once the cable is out of the Zaptec, the car has left home, or after 2 hours if you did not leave.
 
+### Fixed
+
+- Price chart ("Stroomprijs" view): the tooltip formatter now works, so hovering a bar shows the all-in price as `€ x.xxx/kWh`. The key under `apex_config.tooltip` was `'true'` instead of `'y'` (YAML reads a bare `y:` as a boolean). Tested with apexcharts-card v2.3.0.
+
 ## [3.0.0] - 2026-12-07
 
 ### Breaking changes
