@@ -8,6 +8,8 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-14
+
 ### Added
 
 - "Stoppen voor vertrek" tile in the dashboard header (between the charging status and "Gegevens bijgewerkt"; a full-width row on mobile), shown only while the Zaptec is charging (not while the car waits for a better price). Tapping it asks for confirmation; afterwards the tile turns green ("Laden gestopt · Haal de stekker eruit"). It runs `script.ennie_laden_stoppen_voor_vertrek` (new package `packages/ennie_vertrekken.yaml`): ends manual charging if active, turns automatic charging off temporarily so smart charging does not restart, stops the Zaptec and sends a phone notification when you can unplug. The automation `ennie_vertrekstop_herstellen` turns automatic charging back on once the cable is out of the Zaptec, the car has left home, or after 2 hours if you did not leave.
@@ -128,7 +130,8 @@ Version 3.0 drops the custom MySkoda integration completely: the dashboard, the 
 ### Added
 - First public release: Ennie dashboard, smart-charging and manual-charging packages, Nord Pool chart prices, ERE certificates and the `ennie_laadkosten` custom component with PDF expense claims.
 
-[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/EefDelies/skodaevha/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/EefDelies/skodaevha/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/EefDelies/skodaevha/compare/v2.5.0...v3.0.0
 [2.5.0]: https://github.com/EefDelies/skodaevha/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/EefDelies/skodaevha/compare/v2.3.0...v2.4.0
