@@ -8,6 +8,10 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 
 ## [Unreleased]
 
+### Changed
+
+- Laadadvies tile: "Wachten op lagere prijs" now shows when the price first drops to or below the set maximum, for example "(vanaf 03:00)" or "(vanaf morgen 02:00)". It uses the hourly all-in price from the Nord Pool quarter-hour prices (`sensor.nord_pool_grafiekprijzen`), the same calculation as the smart charging. Nothing is added when no such hour is known yet.
+
 ## [3.1.0] - 2026-12-14
 
 ### Added
