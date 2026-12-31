@@ -530,9 +530,14 @@ automation:
           description: "Kantoordag: aangekomen bij {{ states('input_select.ennie_kantoor_zone') }} om {{ now().strftime('%H:%M') }}"
 
   # V1.6: eindstand van het jaar vastleggen, vlak voor de jaarwisseling
+  # V1.7: daarna de ERE-stand van het jaar (packages/ere_certificaten.yaml) aan
+  # dezelfde regel toevoegen, vóór de ERE-periode op 1 januari opnieuw begint.
+  # Zijn er geen ERE-sensoren, dan blijft de regel zoals het script hem maakt.
   - id: ennie_km_jaaroverzicht_31_december
     alias: Ennie - Jaaroverzicht kilometers vastleggen
-    description: Legt op 31 december om 23:55 de eindstand van het jaar vast.
+    description: >-
+      Legt op 31 december om 23:55 de eindstand van het jaar vast: kilometers
+      en, als die er is, de ERE-stand.
     mode: single
     triggers:
       - trigger: time
@@ -544,6 +549,40 @@ automation:
       - action: script.ennie_km_jaaroverzicht_vastleggen
         data:
           eindstand: true
+      - condition: template
+        value_template: >-
+          {{ is_number(states('sensor.ere_geladen_kwh_periode'))
+             and is_number(states('sensor.ere_certificaten_periode'))
+             and is_number(states('sensor.ere_opbrengst_tot_nu_toe')) }}
+      - action: todo.get_items
+        target:
+          entity_id: todo.ennie_jaaroverzichten
+        response_variable: lijst
+      - variables:
+          regel: >-
+            {{ lijst['todo.ennie_jaaroverzichten']['items']
+               | selectattr('summary', 'match', now().strftime('%Y') ~ '( |$)')
+               | list | first | default({}, true) }}
+          kwh: "{{ states('sensor.ere_geladen_kwh_periode') | float(0) }}"
+          aantal: "{{ states('sensor.ere_certificaten_periode') | float(0) }}"
+          netto: "{{ states('sensor.ere_opbrengst_tot_nu_toe') | float(0) }}"
+          bruto: "{{ state_attr('sensor.ere_opbrengst_tot_nu_toe', 'bruto') | float(0) }}"
+          fee: "{{ state_attr('sensor.ere_opbrengst_tot_nu_toe', 'fee') | float(0) }}"
+          prijs: "{{ states('input_number.ere_prijs') | float(0) }}"
+          aandeel: "{{ states('input_number.ere_hernieuwbaar_aandeel') | float(0) }}"
+      - condition: template
+        value_template: "{{ regel.uid is defined }}"
+      - action: todo.update_item
+        target:
+          entity_id: todo.ennie_jaaroverzichten
+        data:
+          item: "{{ regel.uid }}"
+          rename: "{{ regel.summary }} · ERE € {{ '{:,.2f}'.format(netto).replace(',', 'X').replace('.', ',').replace('X', '.') }}"
+          description: |-
+            {{ regel.description | default('', true) }}
+
+            ERE-certificaten sinds {{ as_datetime(states('input_datetime.ere_begin_periode')).strftime('%d-%m-%Y') }}: {{ '{:,.0f}'.format(kwh).replace(',', '.') }} kWh thuis geladen = {{ '%.1f' | format(aantal) | replace('.', ',') }} ERE (hernieuwbaar aandeel {{ '%.1f' | format(aandeel) | replace('.', ',') }}%).
+            ERE-opbrengst (schatting): bruto € {{ '{:,.2f}'.format(bruto).replace(',', 'X').replace('.', ',').replace('X', '.') }} (€ {{ '%.3f' | format(prijs) | replace('.', ',') }} per ERE) − fee € {{ '{:,.2f}'.format(fee).replace(',', 'X').replace('.', ',').replace('X', '.') }} = netto € {{ '{:,.2f}'.format(netto).replace(',', 'X').replace('.', ',').replace('X', '.') }}.
 
   - id: ennie_km_nieuw_jaar
     alias: Ennie - Kilometers nieuw leasejaar
