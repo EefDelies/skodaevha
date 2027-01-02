@@ -1575,7 +1575,7 @@ views:
                         const unit = e.attributes?.unit_of_measurement || '';
                         const n = Number(v);
                         const shown = Number.isFinite(n) ? n.toLocaleString('nl-NL', dec === undefined ? {maximumFractionDigits: 3} : {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v;
-                        return {text: shown + (unit ? ' ' + unit : ''),color:'var(--ec-eafff2)'};
+                        return {text: shown + (unit ? ' ' + unit : ''),color:green};
                       };
                       const rawMode = get('sensor.oprit_zaptec_go2_opladermodus')?.state;
                       const modeKey = String(rawMode || 'unknown').toLowerCase().trim();
@@ -2981,7 +2981,7 @@ views:
                       const unit = e.attributes?.unit_of_measurement || '';
                       const n = Number(v);
                       const shown = Number.isFinite(n) ? n.toLocaleString('nl-NL', dec === undefined ? {maximumFractionDigits: 3} : {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v;
-                      return {text: shown + (unit ? ' ' + unit : ''),color:'var(--ec-eafff2)'};
+                      return {text: shown + (unit ? ' ' + unit : ''),color:green};
                     };
                     const rawMode = get('sensor.oprit_zaptec_go2_opladermodus')?.state;
                     const modeKey = String(rawMode || 'unknown').toLowerCase().trim();

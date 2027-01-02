@@ -13,6 +13,10 @@ The version number follows the `ennie_laadkosten` component (`custom_components/
 - Yearly overview: `script.ennie_km_jaaroverzicht_vastleggen` (interim and the final one on 31 December at 23:55) also saves the year's ERE figures (kWh charged at home, number of certificates, renewable share, price, gross, fee and net revenue) in the same line of `todo.ennie_jaaroverzichten`, before the ERE period restarts on 1 January. Without `packages/ere_certificaten.yaml` the line stays as it was.
 - Laadadvies tile: "Wachten op lagere prijs" now shows when the price first drops to or below the set maximum, for example "(vanaf 03:00)" or "(vanaf morgen 02:00)". It uses the hourly all-in price from the Nord Pool quarter-hour prices (`sensor.nord_pool_grafiekprijzen`), the same calculation as the smart charging. Nothing is added when no such hour is known yet.
 
+### Fixed
+
+- Zaptec Go 2 card: the values (sessions, meter reading, phase currents) were white; they are now green like the values in the other sections.
+
 ## [3.1.0] - 2026-12-14
 
 ### Added
